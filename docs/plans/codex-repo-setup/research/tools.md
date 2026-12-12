@@ -12,7 +12,7 @@ Marks:
 - `[D]` not used in this repo, confirmed in the code.claude.com docs. Source: docs URL.
 - `[M]` not used in this repo, not checked against the docs. Basis: this session's tool list, or memory.
 
-`tools-reference:N`: line N of https://code.claude.com/docs/en/tools-reference.md (raw text, opened 2026-12-13), in the built-in tools table.
+`tools-reference:N`: line N of https://code.claude.com/docs/en/tools-reference.md (raw text fetched from character 100 of the page, opened 2026-12-13), in the built-in tools table (lines 29-82). A second check against the whole page (2026-12-13) found the same rows two lines lower.
 
 Codex column: `none` means no model-callable tool with the same contract. A workaround is labelled as one. A slash command is a user action, not a tool a skill can call; slash commands, composer syntax and CLI flags are in `cli-surface.md`.
 
@@ -102,7 +102,7 @@ A session's actual tool set is assembled from core tools, MCP tools, extension t
 
 ## Codex tools with no row above
 
-Model-callable Codex tools the table above does not cover. Claude equivalent: `none` until checked.
+Model-callable Codex tools the table above does not cover. Claude equivalent checked against `tools-reference`; `none` means no row in lines 29-82 covers it.
 
 Recurring conditions:
 
@@ -112,18 +112,18 @@ Recurring conditions:
 
 | Codex tool | Status | What it does | Source | Conditions | Claude equivalent |
 |---|---|---|---|---|---|
-| `wait({cell_id, yield_time_ms?, max_tokens?, terminate?})` | verified | Collects more output from a yielded Code Mode cell, or stops it | "True stops the running exec cell; false or omitted waits for output." (`codex-rs/core/src/tools/code_mode/wait_spec.rs:30`) | Code Mode or Code Mode Only (`codex-rs/core/src/tools/spec_plan.rs:1185-1188`, `:1279-1283`) | none |
-| `goals.get_goal({})` | verified | Reads the thread's goal, status and usage | "Get the current goal for this thread" (`codex-rs/tools/src/goal_spec.rs:28`) | Goals | none |
-| `goals.create_goal({objective, token_budget?})` | verified | Creates an active goal | "Create a goal only when explicitly requested by the user or system/developer instructions" (`codex-rs/tools/src/goal_spec.rs:58`) | Goals; fails while a goal is unfinished (`:59`) | none |
-| `goals.update_goal({status})` | verified | Marks the goal `complete`, `blocked` or `paused` | "Update the existing goal." (`codex-rs/tools/src/goal_spec.rs:76`, `:86`) | Goals; `paused` only on user request (`:87`) | none |
-| `multi_agent_v1.close_agent({target})` | verified | Closes a V1 agent and its open descendants | "Completed agents remain open and count toward the concurrency limit until closed." (`codex-rs/core/src/tools/handlers/multi_agents_spec.rs:368`) | V1 | none |
-| `multi_agent_v1.resume_agent({id})` | verified | Reopens a closed V1 agent | "Resume a previously closed agent by id so it can receive send_input and wait_agent calls." (`multi_agents_spec.rs:298`) | V1 | none |
+| `wait({cell_id, yield_time_ms?, max_tokens?, terminate?})` | verified | Collects more output from a yielded Code Mode cell, or stops it | "True stops the running exec cell; false or omitted waits for output." (`codex-rs/core/src/tools/code_mode/wait_spec.rs:30`) | Code Mode or Code Mode Only (`codex-rs/core/src/tools/spec_plan.rs:1185-1188`, `:1279-1283`) | none. Workaround: TaskStop to stop, "Stops a running background task by ID." (`tools-reference:74`); `Read` on the task's output file to collect output (`tools-reference:73`) |
+| `goals.get_goal({})` | verified | Reads the thread's goal, status and usage | "Get the current goal for this thread" (`codex-rs/tools/src/goal_spec.rs:28`) | Goals | TaskGet: "Retrieves full details for a specific task." (`tools-reference:71`). A task in a list, not one goal per thread |
+| `goals.create_goal({objective, token_budget?})` | verified | Creates an active goal | "Create a goal only when explicitly requested by the user or system/developer instructions" (`codex-rs/tools/src/goal_spec.rs:58`) | Goals; fails while a goal is unfinished (`:59`) | TaskCreate: "Creates a new task in the task list." (`tools-reference:70`). Many tasks, no token budget |
+| `goals.update_goal({status})` | verified | Marks the goal `complete`, `blocked` or `paused` | "Update the existing goal." (`codex-rs/tools/src/goal_spec.rs:76`, `:86`) | Goals; `paused` only on user request (`:87`) | TaskUpdate: "Updates task status, dependencies, details, or deletes tasks." (`tools-reference:75`). No `complete`, `blocked` or `paused` states named |
+| `multi_agent_v1.close_agent({target})` | verified | Closes a V1 agent and its open descendants | "Completed agents remain open and count toward the concurrency limit until closed." (`codex-rs/core/src/tools/handlers/multi_agents_spec.rs:368`) | V1 | TaskStop, which also takes "a named background agent by agent ID or name" (`tools-reference:74`). Nothing said about freeing a slot |
+| `multi_agent_v1.resume_agent({id})` | verified | Reopens a closed V1 agent | "Resume a previously closed agent by id so it can receive send_input and wait_agent calls." (`multi_agents_spec.rs:298`) | V1 | SendMessage: "Sends a message to another agent" (`tools-reference:63`). Sending the message resumes it; no separate reopen |
 | `interrupt_agent({target})` | verified | Interrupts an agent's turn; the agent stays available | "The agent remains available for messages and follow-up tasks." (`multi_agents_spec.rs:410`) | V2 | none |
-| `stop_agent({target})` | verified | Stops a worker's turn and frees its slot | "Stop a worker's current turn and release its slot. A message resumes the worker." (`multi_agents_spec.rs:392`) | V3 | none |
-| `list_mcp_resources({server?, cursor?})` | verified | Lists resources exposed by MCP servers | "Lists resources provided by MCP servers." (`codex-rs/core/src/tools/handlers/mcp_resource_spec.rs:30`) | MCP resources | none |
+| `stop_agent({target})` | verified | Stops a worker's turn and frees its slot | "Stop a worker's current turn and release its slot. A message resumes the worker." (`multi_agents_spec.rs:392`) | V3 | TaskStop: "Stops a running background task by ID." (`tools-reference:74`). Stops the task, not one turn; nothing said about freeing a slot |
+| `list_mcp_resources({server?, cursor?})` | verified | Lists resources exposed by MCP servers | "Lists resources provided by MCP servers." (`codex-rs/core/src/tools/handlers/mcp_resource_spec.rs:30`) | MCP resources | ListMcpResourcesTool: "Lists resources exposed by connected MCP servers" (`tools-reference:45`). Leaves out MCP Apps UI resources |
 | `list_mcp_resource_templates({server?, cursor?})` | verified | Lists parameterised MCP resource templates | "Lists resource templates provided by MCP servers." (`mcp_resource_spec.rs:62`) | MCP resources | none |
-| `read_mcp_resource({server, uri})` | verified | Reads one MCP resource by URI | "Read a specific resource from an MCP server given the server name and resource URI." (`mcp_resource_spec.rs:95`) | MCP resources | none |
-| `skills.list({authority, cursor?})` | verified | Lists skills and the package handles `skills.read` takes | "Pass the package to skills.read, and pass next_cursor back as cursor to continue." (`codex-rs/ext/skills/src/tools/list.rs:78`) | Skill-tool catalog exposed (`codex-rs/ext/skills/src/preparation.rs:59-61`) | none |
+| `read_mcp_resource({server, uri})` | verified | Reads one MCP resource by URI | "Read a specific resource from an MCP server given the server name and resource URI." (`mcp_resource_spec.rs:95`) | MCP resources | ReadMcpResourceTool: "Reads a specific MCP resource by URI" (`tools-reference:55`) |
+| `skills.list({authority, cursor?})` | verified | Lists skills and the package handles `skills.read` takes | "Pass the package to skills.read, and pass next_cursor back as cursor to continue." (`codex-rs/ext/skills/src/tools/list.rs:78`) | Skill-tool catalog exposed (`codex-rs/ext/skills/src/preparation.rs:59-61`) | ListSkills: "Lists the skills enabled for your claude.ai account" (`tools-reference:47`). Account-synced skills only; same sessions as `ListPlugins` |
 | `codex_tui.list_worktrees({cursor?})` | verified | Lists the task's active or archived worktrees | "List a page of active or archived worktree attachments for this task." (`codex-rs/tui/src/managed_worktree_tool_specs.rs:13`) | Local TUI with the managed-worktree service (`codex-rs/tui/src/dynamic_tools_mcp.rs:235-237`) | none |
 | `image_gen.imagegen` | verified | Generates or edits images | "enables image generation from descriptions and editing of existing images" (`codex-rs/ext/image-generation/imagegen_description.md:1`) | `features.image_generation` defaults to `true`; needs an image-capable model and provider; not on a Free account (`codex-rs/features/src/lib.rs:2260-2263`; `codex-rs/core/src/tools/spec_plan.rs:1001-1035`) | none |
 
