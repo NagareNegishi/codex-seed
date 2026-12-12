@@ -1,10 +1,27 @@
 # Codex
 
-Codex is not part of this project. Do not add Codex setup to the Claude branches.
+How the Codex CLI is set up in this dev container. Decisions and dates:
+`docs/plans/codex-repo-setup.md`, section 3.
 
-## Decision
+## Setup in this container
 
-If Codex is needed, build it in a separate repo, starting from `codex-archive/`.
+- Install: `npm install -g @openai/codex` in `postCreateCommand` (`codex-install`).
+  Not pinned. Rebuild the container to update. Source:
+  `docs/plans/codex-repo-setup/research/install.md`.
+- Home: `CODEX_HOME=/home/vscode/.codex`, on the `codex-credentials` volume shared
+  by every project. The Dockerfile creates the directory owned by `vscode`, so a
+  new volume is writable by the CLI. Sources: `research/login.md`,
+  `research/volume-ownership.md`.
+- Config: `.devcontainer/codex-config.sh` writes the global settings to
+  `config.toml` once per volume (update check, analytics, plugin sync, ChatGPT
+  apps and feedback upload off) and appends each repo's trust entry. Sources:
+  `research/install.md`, `research/firewall-domains.md`.
+- Firewall: `chatgpt.com` (model requests) and `auth.openai.com` (sign-in, token
+  refresh). Source: `research/firewall-domains.md`.
+- Sign-in: turn on device-code login in ChatGPT, then run
+  `codex login --device-auth` in the container. Source: `research/login.md`.
+
+## Sandbox
 
 - Codex constrains commands with its own sandbox. On Linux that is `bwrap` plus
   `seccomp`, and filesystem-restricted execution requires `bwrap`.
@@ -16,7 +33,7 @@ If Codex is needed, build it in a separate repo, starting from `codex-archive/`.
 - Codex rules are experimental and apply only to commands outside the sandbox.
   They do not replace it.
 
-## Sources (checked 2026-12-08)
+### Sources (checked 2026-12-08)
 
 - https://learn.chatgpt.com/docs/agent-approvals-security.md: "Linux uses `bwrap`
   plus `seccomp` by default." and "the sandbox may not work if the host or
