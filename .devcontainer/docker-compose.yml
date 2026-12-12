@@ -31,4 +31,7 @@ volumes:
   # Reuses the existing volume if present, creates it otherwise.
   claude-credentials:
     name: claude-credentials
+  # Fixed name shared by every project built from the seed: one Codex login/config.
+  codex-credentials:
+    name: codex-credentials
   # <placeholder> stack volumes, e.g. db data or dev-cert volumes (see examples/)
