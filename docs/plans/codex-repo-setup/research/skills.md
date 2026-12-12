@@ -27,6 +27,21 @@ Research for `docs/plans/codex-repo-setup.md`, section 3, `.claude/skills/` row:
 - Feature `omit_skill_descriptions` is on by default (`default_enabled: true`, `codex-rs/features/src/lib.rs:2337-2342`). With it on, the catalog lists names without descriptions and the prompt matches on the name (`.replace("description shown above", "name shown above")`, `codex-rs/ext/skills/src/catalog_prompt.rs:86-102`; `codex-rs/ext/skills/src/render.rs:85-97`). `[features] omit_skill_descriptions = false` in `~/.codex/config.toml` turns it off.
 - No opt-in needed for discovery or explicit use: `skills.include_instructions` defaults to `true`. Source: `codex-rs/core/src/config/mod.rs:4525-4529`.
 
+## Explicit-only skills
+
+- `<skill>/agents/openai.yaml` (an `agents/` folder beside `SKILL.md`) with `policy:` `allow_implicit_invocation: false` hides the skill from the model's catalog. `$name` still runs it. Sources: `codex-rs/skills/src/assets/samples/skill-creator/SKILL.md:32-43,90-101`; `codex-rs/skills/src/model.rs:22-28` (`.unwrap_or(true)`); `codex-rs/ext/skills/src/provider/host.rs:167-174` (`entry = entry.hidden_from_prompt();`); `codex-rs/ext/skills/src/render_dedup.rs:39-48`; `codex-rs/ext/skills/src/selection.rs:49-70` (`.find(|entry| entry.enabled && entry.name == name)`).
+- `openai.yaml` fields read at runtime: `interface`, `dependencies`, `policy` (`allow_implicit_invocation`, `products`). Source: `codex-rs/skills/src/metadata.rs:36-58`.
+
+## Tool restrictions
+
+- No per-skill tool allowlist. The front-matter parser reads only `name`, `description` and `metadata.short-description`, and `openai.yaml` has no tool field. Tools follow the session's tool policy. Sources: `codex-rs/skills/src/parser.rs:6-51`; `codex-rs/skills/src/metadata.rs:36-58`; `codex-rs/core/src/tools/spec_plan.rs:176-213`.
+
+## Long skills
+
+- Implicit use: the catalog prompt tells Codex to "open and read its `SKILL.md` completely before taking task actions. If a read is truncated or paginated, continue until EOF." The 8,000-byte cap does not apply to that read. Source: `codex-rs/ext/skills/src/catalog_prompt.rs:26-32`.
+- Explicit use: the skills extension cuts the injected text at 8,000 bytes (`truncate_main_prompt_contents`). Sources: `codex-rs/ext/skills/src/extension.rs:352-407`; `codex-rs/ext/skills/src/render.rs:25,1248-1254`.
+- Reference files: "Link each reference from `SKILL.md` or another relevant resource and explain when it should be read." Source: `codex-rs/skills/src/assets/samples/skill-creator/SKILL.md:70-80`.
+
 ## Reloading and listing
 
 - Skills refresh at session setup and on changes under watched roots during a session. "Codex detects skill changes automatically. If an update doesn't appear, restart Codex." Sources: build-skills page; `codex-rs/tui/src/chatwidget/session_flow.rs:318-322`; `codex-rs/tui/src/chatwidget/protocol.rs:330-332`; `codex-rs/app-server/src/skills_watcher.rs:113-168`.
