@@ -6,7 +6,7 @@ reference docs. New projects start from this repo (GitHub → "Use this template
 
 ## Layout
 
-- `.devcontainer/` — generic container: app service, firewall, Claude Code. Placeholders marked `<placeholder>`.
+- `.devcontainer/` - generic container: app service, firewall, Claude Code, Codex CLI. Placeholders marked `<placeholder>`.
 - `.claude/` — permissions (`settings.json`), path-scoped rules example, portable skills.
 - `CONTEXT.md` + `context/` — skeleton for a per-project fast-orientation index (parts,
   seams, invariants, direction), citation-per-line, pulled on demand rather than
@@ -35,6 +35,7 @@ reference docs. New projects start from this repo (GitHub → "Use this template
    Review `LICENSE` — the seed ships MIT under the seed author's name; replace or
    delete it if this project is closed-source or licensed differently.
 5. Open in the dev container ("Reopen in Container"). The firewall runs on every start; only allowlisted domains are reachable.
+   If no project has signed in to Codex yet, do the first sign-in (see "Codex" below).
 6. Set up GitHub for the repo (one-time) — see "GitHub issue & PR skills" below:
    authenticate `gh`, run `/label-setup`, and protect the default branch with
    `scripts/protect-main.sh`. The publish and label skills stop until `gh` is
@@ -49,10 +50,37 @@ reference docs. New projects start from this repo (GitHub → "Use this template
 every project built from this seed shares one Claude login/config. Log in once
 in any of them; delete the volume to reset.
 
+## Codex
+
+The container installs the Codex CLI with npm when it is created. Rebuild the
+container to update it.
+
+A volume with the fixed name `codex-credentials` is mounted at
+`/home/vscode/.codex`, which `CODEX_HOME` points to. Every project built from
+this seed shares one Codex login and config. The volume also holds Codex
+session transcripts and prompt history, so those are shared across projects
+too. Delete the volume to reset.
+
+`.devcontainer/codex-config.sh` runs when the container is created. On a new
+volume it writes `config.toml` with the update check, analytics, plugin sync,
+ChatGPT apps and feedback upload turned off. Each project then adds an entry
+that marks its repo root as trusted, so Codex does not ask on first start.
+
+First sign-in, once per volume:
+
+1. Turn on device-code login in ChatGPT security settings (personal account)
+   or workspace permissions (workspace admin).
+2. In the container, run `codex login --device-auth`.
+3. In a browser on the host, open `https://auth.openai.com/codex/device` and
+   enter the one-time code.
+
+Sources: `docs/plans/codex-repo-setup.md`, section 3.
+
 ## Firewall
 
 `.devcontainer/project-firewall.sh` allows GitHub (dynamic IP ranges),
-`api.anthropic.com`, `registry.npmjs.org`, and `api.osv.dev` (owasp-* skills).
+`api.anthropic.com`, `registry.npmjs.org`, `api.osv.dev` (owasp-* skills),
+and `chatgpt.com` and `auth.openai.com` (Codex CLI).
 Add stack domains at the marked insertion point — examples ship ready-made blocks.
 
 ## GitHub issue & PR skills
