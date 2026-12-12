@@ -31,8 +31,9 @@
 
 	"mounts": [
 		// Fixed volume name shared by every project built from the seed:
-		// one Claude login/config for all of them. Documented in the seed README.
-		"source=claude-credentials,target=/home/vscode/.claude,type=volume"
+		// one Claude and one Codex login/config for all of them. Documented in the seed README.
+		"source=claude-credentials,target=/home/vscode/.claude,type=volume",
+		"source=codex-credentials,target=/home/vscode/.codex,type=volume"
 		// <placeholder> stack mounts, e.g. a dev-cert volume (see examples/)
 	],
 
@@ -42,6 +43,8 @@
 		"NODE_OPTIONS": "--max-old-space-size=4096",
 		// Tell Claude Code where to find its config
 		"CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+		// Codex home: config.toml and auth.json live here, on the codex-credentials volume
+		"CODEX_HOME": "/home/vscode/.codex",
 		// <placeholder> e.g. Pacific/Auckland
 		"TZ": "Etc/UTC"
 	},
@@ -52,7 +55,13 @@
 	// Use 'postCreateCommand' to run commands after the container is created.
 	"postCreateCommand": {
 		// Set up Claude onboarding state, skip the onboarding process
-		"claude-onboarding": "echo '{\"hasCompletedOnboarding\":true}' > /home/vscode/.claude/.claude.json"
+		"claude-onboarding": "echo '{\"hasCompletedOnboarding\":true}' > /home/vscode/.claude/.claude.json",
+		// Codex CLI: needs Node, which the feature adds after the Dockerfile builds.
+		// Unpinned: a container rebuild is how Codex updates.
+		// "|| true": a failure here would skip the firewall in postStartCommand.
+		"codex-install": "npm install -g @openai/codex || true",
+		// Codex global settings (first project only) and this repo's trust entry
+		"codex-config": "bash .devcontainer/codex-config.sh ${containerWorkspaceFolder} || true"
 		// <placeholder> dependency restore/install commands per stack (see examples/)
 	},
 
