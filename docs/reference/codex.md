@@ -45,7 +45,3 @@ How the Codex CLI is set up in this dev container. Decisions and dates:
   "Filesystem-restricted execution requires bubblewrap."
 - https://learn.chatgpt.com/docs/agent-configuration/rules.md: rules are
   experimental and apply to commands "outside the sandbox". They do not replace it.
-
-## Guards in this repo
-
-- `.gitignore` excludes `AGENTS.md`, `.codex/`, `.agents/`.

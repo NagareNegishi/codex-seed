@@ -618,7 +618,7 @@ scripts/
 
 ```
 .editorconfig  charset, LF line endings, final newline and trailing-whitespace trim for all files except Markdown; no indent rules, stack-specific sections are added per project
-.gitignore     ignores local env files, session notes and the baton, issue/PR drafts, build-orchestration prompt-log data and scratch counters, and the per-subagent scope/worktree dirs
+.gitignore     ignores local env files, the Codex auth.json, session notes and the baton, issue/PR drafts, build-orchestration prompt-log data and scratch counters, and the per-subagent scope/worktree dirs
 CLAUDE.md      skeleton project instructions: skill/config/attribution/notes rules, doc voice, placeholder overview and architecture sections, non-negotiable rules, response style
 CONTEXT.md     entry point: file list, which files to read per task type, and the rule that every claim carries a pointer
 LICENSE        MIT, copyright 2026 Nagare Negishi

@@ -40,11 +40,6 @@ build-orchestration/route-block-count
 # the line below and untrack the folder (README, Instantiation checklist).
 # /memory/
 
-# Codex CLI config — this branch is Claude-only; never track Codex setup here
-AGENTS.md
-.codex/
-.agents/
-
 # Dependencies and build output
 node_modules/
 dist/
