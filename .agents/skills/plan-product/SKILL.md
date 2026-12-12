@@ -30,7 +30,7 @@ Every entry carries exactly one maturity mark:
 
 ```
 🌱 idea               raw, as the user dictated it
-🤖 ai-audited(<model>) Claude reviewed and refined it; stamps the model id
+🤖 ai-audited(<model>) the agent reviewed and refined it; stamps the model id
 👤 human-ok           the user reviewed it
 ✅ settled            the user locked it
 ```

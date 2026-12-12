@@ -56,7 +56,7 @@ No argument and no named file: ask which mode to run. Read no files first.
    - Test command that runs the whole root's suite, not a single-file filter (a
      simplification can span files). Confirm it from `AGENTS.md`, `package.json`,
      or the `.csproj`.
-2. Glob source files under each root and classify each by simplification payoff:
+2. List source files under each root and classify each by simplification payoff:
    - `high` - large modules, visible duplication clusters, hand-rolled utilities,
      deep nesting
    - `medium` - ordinary logic files
@@ -115,7 +115,7 @@ Blocked block, `[BLOCKED]` in the heading so apply mode skips it:
 
 ## Mode: apply - one source file per pass
 
-1. Read `findings.md` with `limit: 30`. Find the first block with a `fix`-tagged
+1. Read only the first 30 lines of `findings.md` (`head -n 30`). Find the first block with a `fix`-tagged
    finding. If there is none, report the pending `decide` findings and stop.
 2. Read the source file and 1-2 neighbors. Apply every `fix`-tagged finding in
    that block exactly as its `direction` states, nothing more. Do not touch

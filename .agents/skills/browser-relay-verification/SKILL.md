@@ -1,10 +1,10 @@
 ---
 name: browser-relay-verification
 description: >
-  Apply before calling WebFetch or WebSearch for any claim that needs an
-  external source - legal, compliance, technical/API, library, market, or
+  Apply before a web search or page fetch (`web.run`) for any claim that needs
+  an external source - legal, compliance, technical/API, library, market, or
   pricing facts alike. In this project, external verification is done by
-  the user's browser, not by Claude directly. Follow the steps below in
+  the user's browser, not by the agent directly. Follow the steps below in
   order for every case; there is no subject-matter carve-out.
 ---
 
@@ -30,7 +30,7 @@ cleanly from this environment.
 
 ## Step 3 - One attempt
 
-Make one direct WebFetch/WebSearch call against that source.
+Make one direct `web.run` call against that source.
 
 - Succeeds: use it. Done.
 - Fails: stop. Never retry with a different URL, mirror, secondary source,

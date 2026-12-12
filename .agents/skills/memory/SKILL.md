@@ -35,7 +35,7 @@ save that instead.
 Search the store first, once per distinct subject term (the subject noun, not the slug):
 
 ```bash
-grep -in "<term>" "$CLAUDE_PROJECT_DIR"/memory/*.md
+grep -in "<term>" "$(git rev-parse --show-toplevel)"/memory/*.md
 ```
 
 Branch on the result:

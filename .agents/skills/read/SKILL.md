@@ -20,7 +20,7 @@ offset/limit reads are for locating files only, never as the reading itself.
    change, their direct callers and callees, and their existing tests. To find
    them, read the one matching `##` section of `context/tree.md`, not the whole
    file, instead of `find`, `ls`, or glob sweeps.
-3. Read each one in full. If a file is over the Read limit, keep reading in
+3. Read each one in full. If a file is too long to read in one go, keep reading in
    consecutive chunks until the end. No file is skipped because it looks familiar.
    Skip only a file already read in full earlier in this session and unchanged since.
 4. Say in one line which files you read. Name any you did not and why.

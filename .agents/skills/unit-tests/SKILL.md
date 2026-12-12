@@ -50,7 +50,7 @@ No argument and no named file: ask which mode to run — do not read any files f
      `npx vitest run {testFile}` or `pytest {testFile}`.
    - Test file naming convention, taken from existing test files.
    - If anything is ambiguous or absent, ask the user.
-2. Glob source files under each root and classify each by test value:
+2. List source files under each root and classify each by test value:
    - `high` — pure logic: utils, helpers, domain/service classes with injectable deps
    - `medium` — controllers, handlers, hooks with mockable dependencies
    - `skip` — config, generated code, type-only files, thin glue, markup-only
@@ -118,7 +118,7 @@ Blocked entry format — `BLOCKED` goes in the heading so write mode can skip it
 
 ## Mode: write — one source file per pass
 
-1. Read `plan.md` with `limit: 30` — only enough to get the FIRST non-blocked block.
+1. Read only the first 30 lines of `plan.md` (`head -n 30`) — only enough to get the FIRST non-blocked block.
 2. Read the source file and one existing test file for a similar target; mirror
    its structure and mocking style.
 3. Create the test file per the naming convention (or append to the existing

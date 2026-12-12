@@ -64,13 +64,13 @@ line the user pastes after `!`. Output the line exactly, one per file.
 
 - Git is read-only, plus `git fetch origin main`. Never pull, merge, checkout,
   switch, stash, or commit. No `gh`.
-- One simple command per Bash call. Never combine with `&&`, `;`, `|`, `cd`, or
+- One simple command per shell call (`exec_command`). Never combine with `&&`, `;`, `|`, `cd`, or
   redirects. Use the path-free form of each command.
 - The fetch is exactly `git fetch origin main`, nothing added.
 - Never invent steps. Local-only commands are only the three under "Local-only
   commands", one line per file, run by the user with `!`. Never run them yourself.
 - Report only what a command or file read verified. No guesses, doubts, or risks.
-- Write only `state.json`, `context/tree.md`, and in-scope notes, through Edit/Write.
+- Write only `state.json`, `context/tree.md`, and in-scope notes, through `apply_patch`.
 - Plan docs change only on the user's word.
 - Never read `context/tree.md` whole; read the one `##` section for the path.
 

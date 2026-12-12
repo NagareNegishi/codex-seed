@@ -33,7 +33,7 @@ No argument: ask which mode to run — do not read any files first.
    dependency; the frontend root is that package's source folder (usually `src/`).
    If none or several match, ask the user. Store the result in `files.json` under
    `"config"` and reuse it on later runs.
-2. Glob markup and style files under the root: `**/*.{tsx,jsx,vue,svelte,html}` and
+2. List markup and style files under the root: `**/*.{tsx,jsx,vue,svelte,html}` and
    `**/*.{css,scss}`. Keep files that render styled markup (pages, components, layouts,
    global stylesheets). Exclude folders holding only types, API clients, hooks, state
    stores, tests, or generated code — read a sample file when unclear from the folder name.
@@ -78,7 +78,7 @@ component + element description + a short class snippet (NOT line numbers):
 
 ## Mode: fix — resolve one issue per pass
 
-1. Read `issues.md` with `limit: 30` — only enough to get the FIRST issue block.
+1. Read only the first 30 lines of `issues.md` (`head -n 30`) — only enough to get the FIRST issue block.
 2. Read the target file, locate the element via the snippet. If the snippet no longer matches, report it and remove the stale entry instead of guessing.
 3. Apply the smallest change that resolves the risk — do not restyle surrounding code.
 4. Remove the fixed issue's block from `issues.md`.
