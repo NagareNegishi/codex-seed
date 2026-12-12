@@ -24,6 +24,12 @@ RUN chmod +x /usr/local/bin/project-firewall.sh \
     && chmod 0440 /etc/sudoers.d/vscode-firewall
 
 
+# Codex home, mount point of the codex-credentials volume. A new empty volume
+# takes this directory's owner; without it the volume root is root-owned and
+# the CLI cannot write config.toml or auth.json there.
+RUN mkdir -p /home/vscode/.codex && chown vscode:vscode /home/vscode/.codex
+
+
 # <placeholder> stack tool installs as the vscode user, e.g. dotnet-ef (see examples/)
 # USER vscode
 # RUN <tool install>
