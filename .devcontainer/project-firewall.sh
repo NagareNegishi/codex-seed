@@ -68,13 +68,18 @@ done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 # api.anthropic.com — essential for Claude Code to function
 # registry.npmjs.org — essential for npm installs
 # api.osv.dev — vulnerability database, used by the owasp-* skills
+# chatgpt.com - Codex CLI model requests when signed in with a ChatGPT account
+# auth.openai.com - Codex CLI sign-in and token refresh
+# Sources: docs/plans/codex-repo-setup/research/firewall-domains.md
 #
 # <placeholder> Add stack domains below, one per line ending in \
 # (e.g. NuGet, VS Code marketplace — see examples/<stack>/ for a ready-made block)
 for domain in \
     "api.anthropic.com" \
     "registry.npmjs.org" \
-    "api.osv.dev"; do
+    "api.osv.dev" \
+    "chatgpt.com" \
+    "auth.openai.com"; do
     echo "Resolving $domain..."
     ips=$(dig +noall +answer A "$domain" | awk '$4 == "A" {print $5}')
     if [ -z "$ips" ]; then
