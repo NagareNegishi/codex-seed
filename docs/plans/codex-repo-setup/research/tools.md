@@ -1,17 +1,102 @@
 # Codex tools
 
-Research for `docs/plans/codex-repo-setup/skills-port.md`, group 4: the Codex equivalent of each Claude Code tool or variable named in the skills. Checked 2026-12-13 against tag `rust-v0.177.3` (commit `58a34cdec07973026e933ce8ee6d436df11d22b9`). Source paths are relative to https://github.com/openai/codex/tree/rust-v0.177.3.
+Research for `docs/plans/codex-repo-setup/skills-port.md`, group 4: every built-in Claude Code tool, whether this repo uses it, and its Codex equivalent. Codex facts checked 2026-12-13 against tag `rust-v0.177.3` (commit `58a34cdec07973026e933ce8ee6d436df11d22b9`). Codex source paths are relative to https://github.com/openai/codex/tree/rust-v0.177.3.
 
-## Web search and fetch (Claude: WebSearch, WebFetch)
+## Tool table
 
-- Default model path: one tool, `web.run`. `search_query` runs a search; `open` with a URL in `ref_id` reads a page. No separate fetch tool. Sources: `codex-rs/ext/web-search/src/tool.rs:48-67`; `codex-rs/ext/web-search/web_run_description.md:3-9` (`{"open": [{"ref_id": "turn0search0"}, {"ref_id": "https://www.openai.com", "lineno": 120}]}`).
-- Hosted `web_search` tool on other configurations (`ToolSpec::WebSearch { .. } => "web_search",`). Sources: `codex-rs/tools/src/tool_spec.rs:63`; `codex-rs/core/src/tools/spec_plan.rs:1408-1415`.
-- 0.177.3 default model: "GPT-6.3 Astra is now the default model in the bundled catalog." Source: https://github.com/openai/codex/releases/tag/rust-v0.177.3.
+Scope: built-in tools only; MCP server tools (`mcp__*`) are left out. Repo scan covers every file under `.claude/` and `.devcontainer/`, plus `CLAUDE.md`. The OWASP cheat-sheet cache (`.claude/skills/owasp-guard/cache/`) was searched for the distinctive tool names only, with no hits. `.devcontainer/.env.example` is under a read-deny rule and was not read.
 
-## Shell (Claude: Bash)
+Marks:
 
-- `exec_command`, one `cmd` string per call, run through the shell with `-c` or `-lc`, so one call can hold a pipeline or `&&` chain. Sources: `codex-rs/core/src/tools/handlers/shell_spec.rs:20-93` ("Shell command to execute."); `codex-rs/core/src/shell.rs:22-32`.
-- The default model's catalog entry sets `"tool_mode": "code_mode_only"`: the visible tool is `exec`, with `exec_command` and `apply_patch` reached through it. Sources: `codex-rs/models-manager/models.json:4-26`; `codex-rs/core/src/tools/spec_plan_tests.rs:1899-1926`.
+- `[R]` used in this repo. Source: repo file and line.
+- `[D]` not used in this repo, confirmed in the code.claude.com docs. Source: docs URL.
+- `[M]` not used in this repo, not checked against the docs. Basis: this session's tool list, or memory.
+
+Codex column `-`: not researched yet.
+
+### Files
+
+| Tool | Mark | Source | Codex |
+|---|---|---|---|
+| Read | `[R]` | `.claude/settings.json:37`, `.claude/agents/researcher.md:7`, `.claude/skills/read/SKILL.md:23` | `exec_command` (`head -n N`); see Reading part of a file |
+| Write | `[R]` | `.claude/settings.json:30`, `.claude/agents/implementer.md:29`, `CLAUDE.md:155` | `apply_patch` (`*** Add File:`); see File edits |
+| Edit | `[R]` | `.claude/settings.json:31`, `.claude/agents/implementer.md:29`, `CLAUDE.md:155` | `apply_patch` (`*** Update File:`); see File edits |
+| MultiEdit | `[R]` | `.claude/settings.json:141`, `.claude/hooks/repo-root-jail.sh:25` | - |
+| NotebookEdit | `[R]` | `.claude/settings.json:141`, `.claude/hooks/repo-root-jail.sh:25` | - |
+| Glob | `[R]` | `.claude/agents/researcher.md:7`, `.claude/skills/responsive-layout/SKILL.md:36` | `exec_command` (`rg --files`); see Reading part of a file |
+| Grep | `[R]` | `.claude/agents/researcher.md:7`, `.claude/hooks/coauthor-guard.sh:51` | `exec_command` (`rg`); see Reading part of a file |
+
+### Shell
+
+| Tool | Mark | Source | Codex |
+|---|---|---|---|
+| Bash | `[R]` | `.claude/settings.json:11`, `.claude/settings.json:112`, `.claude/agents/debugger.md:6`, `.claude/skills/owasp-update/SKILL.md:6` | `exec_command`; see Shell |
+| Monitor | `[M]` | session tool list | - |
+| TaskStop | `[M]` | session tool list | - |
+| BashOutput | `[D]` | Removed: an alias of TaskOutput ("with `BashOutput` accepted as an alias"), and the TaskOutput entry begins "Removed in Claude Code v2.1.277". https://code.claude.com/docs/en/agent-sdk/python | none needed |
+| KillShell | `[D]` | Old name of TaskStop: "`KillShell` and `KillBash` map to `TaskStop`". https://code.claude.com/docs/en/agent-sdk/typescript | see TaskStop |
+
+### Web
+
+| Tool | Mark | Source | Codex |
+|---|---|---|---|
+| WebFetch | `[R]` | `.claude/agents/researcher.md:7`, `.claude/skills/browser-relay-verification/SKILL.md:4` | `web.run` with `open`; see Web search and fetch |
+| WebSearch | `[R]` | `.claude/agents/researcher.md:7`, `.claude/skills/browser-relay-verification/SKILL.md:4` | `web.run` with `search_query`, or hosted `web_search`; see Web search and fetch |
+
+### Subagents and messaging
+
+| Tool | Mark | Source | Codex |
+|---|---|---|---|
+| Agent | `[R]` | Subagents spawned by name, tool not named: `.claude/skills/build-orchestration/SKILL.md:47`, `.claude/skills/simplify-audit/SKILL.md:87`; definitions in `.claude/agents/` | - |
+| SendMessage | `[R]` | `.claude/skills/build-orchestration/SKILL.md:139`, `.claude/scripts/agent-worktree.sh:135` | - |
+| ListAgents | `[M]` | session tool list | - |
+
+### User interaction and planning
+
+| Tool | Mark | Source | Codex |
+|---|---|---|---|
+| AskUserQuestion | `[R]` | Named to limit its use: `CLAUDE.md:42`, `CLAUDE.md:133` | - |
+| SendFeedback | `[R]` | `.claude/skills/ide-selection-guard/SKILL.md:17` | - |
+| EnterPlanMode | `[M]` | session tool list | - |
+| ExitPlanMode | `[M]` | session tool list | - |
+| TodoWrite | `[M]` | memory | - |
+| PushNotification | `[M]` | session tool list | - |
+
+### Skills and tool discovery
+
+| Tool | Mark | Source | Codex |
+|---|---|---|---|
+| Skill | `[R]` | Skills invoked by name, tool not named: `.claude/skills/session-start/SKILL.md:22`, `.claude/skills/plan-verify/SKILL.md:49` | `$name` mention (`research/skills.md`, Triggering) |
+| ToolSearch | `[M]` | session tool list | - |
+
+### Scheduling and background work
+
+| Tool | Mark | Source | Codex |
+|---|---|---|---|
+| CronCreate | `[M]` | session tool list | - |
+| CronDelete | `[M]` | session tool list | - |
+| CronList | `[M]` | session tool list | - |
+| ScheduleWakeup | `[M]` | session tool list | - |
+| RemoteTrigger | `[M]` | session tool list | - |
+
+### Worktrees
+
+| Tool | Mark | Source | Codex |
+|---|---|---|---|
+| EnterWorktree | `[M]` | session tool list | - |
+| ExitWorktree | `[M]` | session tool list | - |
+
+### Other
+
+| Tool | Mark | Source | Codex |
+|---|---|---|---|
+| EndConversation | `[M]` | session tool list | - |
+| ReportFindings | `[M]` | session tool list | - |
+| LSP | `[M]` | memory | - |
+
+### Tool names in the repo that match no row above
+
+`web_search`, `web_fetch` (`.claude/skills/dev-research/SKILL.md:17`, `:34`) and `ask_user_input` (`.claude/skills/dev-research/SKILL.md:24`).
 
 ## File edits (Claude: Edit, Write)
 
@@ -24,6 +109,17 @@ Research for `docs/plans/codex-repo-setup/skills-port.md`, group 4: the Codex eq
 
 - No dedicated read or glob tool; both go through `exec_command`. Source: `codex-rs/core/src/tools/spec_plan.rs:1366-1395`.
 - First N lines: `head -n 50 <file>` (`let inner = "head -n 50 Cargo.toml";`, `codex-rs/shell-command/src/parse_command.rs:504-514`). File search: "When searching for text or files, prefer using `rg` or `rg --files` respectively" (`codex-rs/models-manager/prompt.md:264`).
+
+## Shell (Claude: Bash)
+
+- `exec_command`, one `cmd` string per call, run through the shell with `-c` or `-lc`, so one call can hold a pipeline or `&&` chain. Sources: `codex-rs/core/src/tools/handlers/shell_spec.rs:20-93` ("Shell command to execute."); `codex-rs/core/src/shell.rs:22-32`.
+- The default model's catalog entry sets `"tool_mode": "code_mode_only"`: the visible tool is `exec`, with `exec_command` and `apply_patch` reached through it. Sources: `codex-rs/models-manager/models.json:4-26`; `codex-rs/core/src/tools/spec_plan_tests.rs:1899-1926`.
+
+## Web search and fetch (Claude: WebSearch, WebFetch)
+
+- Default model path: one tool, `web.run`. `search_query` runs a search; `open` with a URL in `ref_id` reads a page. No separate fetch tool. Sources: `codex-rs/ext/web-search/src/tool.rs:48-67`; `codex-rs/ext/web-search/web_run_description.md:3-9` (`{"open": [{"ref_id": "turn0search0"}, {"ref_id": "https://www.openai.com", "lineno": 120}]}`).
+- Hosted `web_search` tool on other configurations (`ToolSpec::WebSearch { .. } => "web_search",`). Sources: `codex-rs/tools/src/tool_spec.rs:63`; `codex-rs/core/src/tools/spec_plan.rs:1408-1415`.
+- 0.177.3 default model: "GPT-6.3 Astra is now the default model in the bundled catalog." Source: https://github.com/openai/codex/releases/tag/rust-v0.177.3.
 
 ## Project root (Claude: `$CLAUDE_PROJECT_DIR`)
 
