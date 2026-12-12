@@ -113,22 +113,8 @@ what to build for that unit, reconciled from the inputs above.
 
 ## Review axes
 
-Each adviser owns one axis; deploy per unit by its `Deploy when` condition, not
-all-always. A `●` in `Must` makes that condition a floor — never skip it; `—` leaves
-the call to you.
-
-| Axis | Agent | Deploy when | Must |
-| --- | --- | --- | --- |
-| Correctness (logic, edge cases, contract) | `correctness-adviser` | the unit has non-trivial logic or branching (near-default) | ● |
-| Security risk | `security-adviser` | the unit touches auth, input handling, crypto, file/network I/O, or secrets | ● |
-| Design / architecture | `design-adviser` | the unit adds or changes an abstraction, interface, or module boundary | — |
-| Redundancy, over-complication | `simplicity-adviser` | the diff is large or tangled | — |
-| Performance, efficiency | `performance-adviser` | the unit loops over unbounded data, hits the DB, or sits on a hot path | — |
-| Documentation, comments | `docs-adviser` | the unit changes public API or user-facing docs | — |
-| Legal, licensing, compliance | `legal-adviser` | the unit adds a dependency or copied / third-party code | ● |
-| Change discipline (diff vs. its mandate) | `change-discipline-adviser` | the diff smells: scope creep, weakened or deleted tests, an outsized diff | — |
-| Decision-coverage testing (optional) | `mcdc-tester` | the unit is decision-dense: auth, pricing, validation, state machines | — |
-| Root-cause diagnosis on failure | `debugger` | the escalation ladder stalls (Guardrails) | — |
+Read `references/review-axes.md` in full before deciding which advisers to spawn
+(steps 1 and 9).
 
 ## Guardrails against thrashing
 
@@ -143,52 +129,10 @@ the call to you.
 
 ## Reports — demand and consume
 
-Each agent defines its own format; demand it back as the final message with a
-first-line `route:` token. Act on `route`, never on a section's presence or the axis
-verdict word. Tokens, `+`-combinable: `accept` consume as-is · `fix` → fix unit ·
-`decide` a call pends · `redrive` respawn/escalate.
-
-**Unroutable report** — a final message with no report envelope, no `route:` line, or
-a token outside that agent's legal set is treated as `redrive`. Respawn or escalate;
-never infer a route from the sections, and never act on the prose. The
-`route-guard.sh` validator normally catches these first, but it fails open on its own
-faults, so this rule is what backs it.
-
-Legal tokens per agent, and the consumption behind them:
-
-- **Advisers** — `accept` \| `fix` \| `decide` \| `fix+decide` \| `redrive`. `fix`: batch the
-  `fix`-tagged problems into fix units by severity, each dispatched to an implementer with its
-  `directions`; `high`/`medium` block finalize, `low` → build-log as unresolved risk. `decide`:
-  surface to the user, never an implementer. `redrive` / an `Out of scope` entry naming an
-  unreviewed area: restage that input and respawn, or record the uncovered axis.
-- **blackbox-tester** — `accept` \| `decide` \| `redrive`. `Findings` are spec gaps
-  you resolve (that's the `decide`), never an implementer's; always consume `Open`.
-- **whitebox / mcdc-tester** — `accept` \| `fix` \| `decide` \| `fix+decide` \|
-  `redrive`. The tests land on any non-`redrive` route. `fix`: route `Findings`
-  (real bugs) to a fix unit — a `Suite` xfail/skip parked on a `Finding` is one such
-  bug. `decide`: an `Open` item pends — always consume it. `redrive`: the suite
-  wouldn't run → respawn.
-- **implementer** — `accept` \| `decide` \| `accept+decide` \| `redrive`. `accept`:
-  `Build` passed, no `Open` → integrate the unit. `accept+decide`: integrate too —
-  the code still merges — but an `Open` call pends, resolve it. `decide` (bare): it
-  stopped before a passing build → do **not** integrate; resolve the `Open` blocker,
-  then send the implementer back to finish. `redrive`: `Build: fail` → escalation
-  ladder.
-- **alternatives-explorer** — `accept`. Take the single `Recommendation` into a
-  design decision, then a fix unit.
-- **debugger** — `fix` \| `decide` \| `fix+decide` \| `redrive`. `fix`: `Root cause`
-  + `Fix location` feed the next fix unit; `redrive` is no-repro (`Root cause:
-  none`), an escalation.
+Read `references/reports.md` in full before spawning the first agent: every spawn
+prompt demands its report format, and every report is consumed by its rules.
 
 ## The record
 
-- **Prompt-log** — log every subagent's exact prompt to `build-orchestration/prompt-log/`
-  as you spawn it, under the `S<N>-<role>-<n>` id scheme (roles: `impl`, `blackbox`,
-  `whitebox`, `mcdc`, `adviser`, `debug`, `altex`). Capture
-  only: never a decision input, never paste one prompt into another.
-- **Build-log** — write one `build-orchestration/build-log/<yyyy-mm-dd>-<slug>.md`
-  per session, committed with the session's work at finalize (step 13). Keep only what a later session needs: the
-  option chosen and why, decisions with their reasoning, how the built pieces
-  connect to each other and to the plan, and any unresolved risk. Cut
-  transcripts, play-by-play, restated plan content, and per-agent credit.
-- Run the build-log through the `human-writing` skill before committing.
+Read `references/record.md` in full before spawning the first agent (the
+prompt-log starts with it) and again at step 12.
