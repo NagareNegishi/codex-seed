@@ -4,7 +4,6 @@ description: >
   Systematically reduce redundancy and over-complication across an existing
   codebase, one file at a time, tracked across sessions. Use ONLY when the user
   runs /simplify-audit <scan|plan|apply> - for the current diff use /simplify.
-disable-model-invocation: true
 ---
 
 # Simplify Audit

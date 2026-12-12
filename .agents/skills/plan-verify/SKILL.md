@@ -5,7 +5,6 @@ description: >
   attach real proof, promoting confirmed steps to `🔗 verified`. Command-only,
   run once the product doc is settled and stable: it spends the real
   verification budget. Drafts a doc only.
-disable-model-invocation: true
 ---
 
 # Plan Verify

@@ -4,7 +4,6 @@ description: >
   Upgrade outdated dependencies one package at a time, with a changelog check
   for breaking changes and a test run between upgrades. Invoke with
   /dependency-upgrade; pass package names to limit scope.
-disable-model-invocation: true
 ---
 
 # Dependency Upgrade

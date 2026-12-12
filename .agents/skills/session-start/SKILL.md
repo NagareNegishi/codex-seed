@@ -4,7 +4,6 @@ description: >
   At session start, read the session baton (docs/session/baton.md) and orient:
   restate this session's goal and the single next task, then open any doc listed
   under "Read first" before starting work. Does not start the task automatically.
-disable-model-invocation: true
 ---
 
 # Session Start

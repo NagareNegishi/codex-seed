@@ -7,7 +7,6 @@ description: >
   Then runs the read-only plan-doc lint and offers `trim-plan` on what fails.
   Read-only on git; writes only the baton. Use `session-wrapup` for git state
   and progress.md.
-disable-model-invocation: true
 ---
 
 # Session End

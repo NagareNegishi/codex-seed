@@ -8,7 +8,6 @@ description: >
   /main-sync apply after main is merged into the bridge branch: report, update
   context/tree.md and the personal notes the merge made wrong. Never pulls,
   merges, checks out, or commits.
-disable-model-invocation: true
 ---
 
 # Main Sync

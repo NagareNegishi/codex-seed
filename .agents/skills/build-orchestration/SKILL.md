@@ -4,7 +4,6 @@ description: >
   Run a multi-agent build session: the main session acts as manager — cutting a
   goal into units, spawning implementer, tester, and adviser subagents, and running
   the test-and-review loop to completion under anti-thrash guardrails.
-disable-model-invocation: true
 ---
 
 # Build Orchestration

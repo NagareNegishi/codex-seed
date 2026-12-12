@@ -5,7 +5,6 @@ description: >
   and unpushed work, list the session's decisions and open threads, then land
   the ones that belong in a plan doc and lint the plan docs touched.
   Read-only on git — never commits, stages, or pushes.
-disable-model-invocation: true
 ---
 
 # Session Wrapup

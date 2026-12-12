@@ -4,7 +4,6 @@ description: >
   Audit the repository for comment coverage and bring under-commented source up
   to standard. Walks one file at a time, proposes comments per file for approval,
   and tracks progress to resume across sessions. Invoke with /comment-audit.
-disable-model-invocation: true
 ---
 
 # Comment Audit
