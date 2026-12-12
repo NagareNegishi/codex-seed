@@ -323,7 +323,7 @@ docs/
 │   ├── Cookie storage for JWTs.md                  explainer on httpOnly refresh cookies versus localStorage, the end-to-end auth flow, and silent refresh with a concurrency lock
 │   ├── deployment-setup.md                         reference for deploying a project: AWS infrastructure, secrets configuration, EC2 setup; see production-checklist.md for pre-launch hardening
 │   ├── Dev Containers.md                           notes on Dev Containers and the Claude Code feature: spec links, key concepts, setup flow
-│   ├── new-machine-setup.md                        setup steps on a new machine: fix git line endings, prerequisites, Dev Containers extension
+│   ├── new-machine-setup.md                        setup steps on a new machine: fix git line endings, prerequisites, Dev Containers extension, Codex sign-in
 │   ├── owasp-guard-skill-SETUP.md                  setup notes for the owasp-guard, owasp-update and owasp-scan skills: required folder layout and installation steps
 │   ├── production-checklist.md                     generic step order for taking an app to production (auth, infra, config, logging); the worked AWS/.NET example is in project-specific/stack-decisions.md
 │   ├── refresh tokens.md                           explainer on access versus refresh tokens, rotation and the jti claim
