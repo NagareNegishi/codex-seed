@@ -1,6 +1,6 @@
 # Codex tools
 
-Research for `docs/plans/codex-repo-setup/skills-port.md`, group 4: every built-in Claude Code tool, whether this repo uses it, and its Codex equivalent. Codex facts checked 2026-12-13 against tag `rust-v0.177.3` (commit `58a34cdec07973026e933ce8ee6d436df11d22b9`). Codex source paths are relative to https://github.com/openai/codex/tree/rust-v0.177.3.
+Research for `docs/plans/codex-repo-setup/skills-port.md`, group 4: every built-in Claude Code tool, whether this repo uses it, and its Codex equivalent. Codex facts checked 2026-12-13 against tag `rust-v0.177.3` (commit `58a34cdec07973026e933ce8ee6d436df11d22b9`) and the official Codex docs. Codex source paths are relative to https://github.com/openai/codex/tree/rust-v0.177.3.
 
 ## Tool table
 
@@ -12,89 +12,87 @@ Marks:
 - `[D]` not used in this repo, confirmed in the code.claude.com docs. Source: docs URL.
 - `[M]` not used in this repo, not checked against the docs. Basis: this session's tool list, or memory.
 
-Codex column `-`: not researched yet.
-
 `tools-reference:N`: line N of https://code.claude.com/docs/en/tools-reference.md (raw text, opened 2026-12-13), in the built-in tools table.
+
+Codex column: `none` means no model-callable tool with the same contract. A workaround is labelled as one. A slash command is a user action, not a tool a skill can call.
 
 ### Files
 
-| Tool | Mark | Source | Codex |
-|---|---|---|---|
-| Read | `[R]` | `.claude/settings.json:37`, `.claude/agents/researcher.md:7`, `.claude/skills/read/SKILL.md:23` | `exec_command` (`head -n N`); see Reading part of a file |
-| Write | `[R]` | `.claude/settings.json:30`, `.claude/agents/implementer.md:29`, `CLAUDE.md:155` | `apply_patch` (`*** Add File:`); see File edits |
-| Edit | `[R]` | `.claude/settings.json:31`, `.claude/agents/implementer.md:29`, `CLAUDE.md:155` | `apply_patch` (`*** Update File:`); see File edits |
-| MultiEdit | `[R]` | `.claude/settings.json:141`, `.claude/hooks/repo-root-jail.sh:25` | - |
-| NotebookEdit | `[R]` | `.claude/settings.json:141`, `.claude/hooks/repo-root-jail.sh:25` | - |
-| Glob | `[R]` | `.claude/agents/researcher.md:7`, `.claude/skills/responsive-layout/SKILL.md:36` | `exec_command` (`rg --files`); see Reading part of a file |
-| Grep | `[R]` | `.claude/agents/researcher.md:7`, `.claude/hooks/coauthor-guard.sh:51` | `exec_command` (`rg`); see Reading part of a file |
+| Tool | Mark | Source | Codex equivalent | Behaviour difference |
+|---|---|---|---|---|
+| Read | `[R]` | `.claude/settings.json:37`, `.claude/agents/researcher.md:7`, `.claude/skills/read/SKILL.md:23` | none | Workaround: `exec_command` with `sed -n` or `head -n N` for a line range (`codex-rs/core/tests/suite/client.rs:1067`); output is "possibly truncated" (`codex-rs/core/src/tools/handlers/shell_spec.rs:218`). Images: `view_image` takes a `path` and returns a data URL (`codex-rs/core/src/tools/handlers/view_image_spec.rs:19`, `:56`). |
+| Write | `[R]` | `.claude/settings.json:30`, `.claude/agents/implementer.md:29`, `CLAUDE.md:155` | none | Workaround: `apply_patch` with `*** Add File:` and `+`-prefixed lines, which overwrites an existing file (`codex-rs/apply-patch/src/lib.rs:473-486`), or a shell write. Hook matcher `Write` is an alias for `apply_patch` (`codex-rs/core/src/tools/hook_names.rs:30-37`). |
+| Edit | `[R]` | `.claude/settings.json:31`, `.claude/agents/implementer.md:29`, `CLAUDE.md:155` | none | Workaround: `apply_patch` with an `*** Update File:` hunk. A context-line patch, not a unique exact string: it takes the first match, trying exact lines first, then whitespace- and punctuation-tolerant passes (`codex-rs/apply-patch/src/seek_sequence.rs:35-74`). Hook matcher `Edit` is an alias for `apply_patch` (`codex-rs/core/src/tools/hook_names.rs:30-37`). |
+| MultiEdit | `[R]` | `.claude/settings.json:141`, `.claude/hooks/repo-root-jail.sh:25` | none | Workaround: one `apply_patch` call holds several hunks and can span several files (`codex-rs/core/assets/tools/apply_patch.lark:1`; `codex-rs/apply-patch/src/lib.rs:1126`). |
+| NotebookEdit | `[R]` | `.claude/settings.json:141`, `.claude/hooks/repo-root-jail.sh:25` | none | No notebook cell operation; the core file tools are `exec_command` and `apply_patch` (`codex-rs/core/src/tools/spec_plan.rs:1471`, `:1700`). |
+| Glob | `[R]` | `.claude/agents/researcher.md:7`, `.claude/skills/responsive-layout/SKILL.md:36` | none | Workaround: `exec_command` with `rg --files` and a glob filter; `workdir` sets the search root (`codex-rs/core/gpt_5_codex_prompt.md:5`; `codex-rs/core/src/tools/handlers/shell_spec.rs:27`). Output is shell text under the output budget. |
+| Grep | `[R]` | `.claude/agents/researcher.md:7`, `.claude/hooks/coauthor-guard.sh:51` | none | Workaround: `exec_command` with `rg` (`codex-rs/core/gpt_5_codex_prompt.md:5`). Output is shell text under the output budget. |
 
 ### Shell
 
-| Tool | Mark | Source | Codex |
-|---|---|---|---|
-| Bash | `[R]` | `.claude/settings.json:11`, `.claude/settings.json:112`, `.claude/agents/debugger.md:6`, `.claude/skills/owasp-update/SKILL.md:6` | `exec_command`; see Shell |
-| Monitor | `[D]` | "Runs a command in the background and feeds each output line back to Claude" (`tools-reference:49`) | - |
-| TaskStop | `[D]` | "Stops a running background task by ID." (`tools-reference:74`) | - |
-| BashOutput | `[D]` | Removed: an alias of TaskOutput ("with `BashOutput` accepted as an alias"), and the TaskOutput entry begins "Removed in Claude Code v2.1.277". https://code.claude.com/docs/en/agent-sdk/python | none needed |
-| KillShell | `[D]` | Old name of TaskStop: "`KillShell` and `KillBash` map to `TaskStop`". https://code.claude.com/docs/en/agent-sdk/typescript | see TaskStop |
+| Tool | Mark | Source | Codex equivalent | Behaviour difference |
+|---|---|---|---|---|
+| Bash | `[R]` | `.claude/settings.json:11`, `.claude/settings.json:112`, `.claude/agents/debugger.md:6`, `.claude/skills/owasp-update/SKILL.md:6` | `exec_command`, plus `write_stdin` for a running session | One `cmd` string; options `workdir`, `shell`, `login`, `tty`, `yield_time_ms`, `max_output_tokens` (`codex-rs/core/src/tools/handlers/shell_spec.rs:21-65`). A command still running at the yield point returns a session ID; default wait 10,000 ms, default output budget 10,000 tokens (`shell_spec.rs:17`, `:45`, `:84`). With unified exec disabled: one-shot, `timeout_ms` default 10,000, and the process "cannot be resumed" (`codex-rs/core/src/tools/handlers/unified_exec/exec_command.rs:364`). Unsandboxed runs need `require_escalated` with a `justification` (`shell_spec.rs:229-257`). Hook identity is `Bash` (`codex-rs/core/src/tools/hook_names.rs:55`). |
+| Monitor | `[D]` | "Runs a command in the background and feeds each output line back to Claude" (`tools-reference:49`) | none | Workaround: poll the session with `write_stdin` and empty `chars`; each poll returns an output chunk, not one event per line (`codex-rs/core/src/tools/handlers/shell_spec.rs:109`, `:115`, `:129`). |
+| TaskStop | `[D]` | "Stops a running background task by ID." (`tools-reference:74`) | none | Workaround: `write_stdin` with `chars: "\u0003"` sends an interrupt; check that the process exited (`codex-rs/core/src/unified_exec/process_manager.rs:108`, `:1148-1155`). User command `/stop` stops all background terminals and takes no ID (`codex-rs/tui/src/slash_command.rs:81`, `:136`). |
 
 ### Web
 
-| Tool | Mark | Source | Codex |
-|---|---|---|---|
-| WebFetch | `[R]` | `.claude/agents/researcher.md:7`, `.claude/skills/browser-relay-verification/SKILL.md:4` | `web.run` with `open`; see Web search and fetch |
-| WebSearch | `[R]` | `.claude/agents/researcher.md:7`, `.claude/skills/browser-relay-verification/SKILL.md:4` | `web.run` with `search_query`, or hosted `web_search`; see Web search and fetch |
+| Tool | Mark | Source | Codex equivalent | Behaviour difference |
+|---|---|---|---|---|
+| WebFetch | `[R]` | `.claude/agents/researcher.md:7`, `.claude/skills/browser-relay-verification/SKILL.md:4` | none (no separate fetch tool) | Workaround: `web.run` with `open: [{ref_id: "<URL>"}]` and optional `lineno`, a page view through the search service, available only where standalone search is exposed (`codex-rs/codex-api/src/search.rs:62`, `:104-109`). |
+| WebSearch | `[R]` | `.claude/agents/researcher.md:7`, `.claude/skills/browser-relay-verification/SKILL.md:4` | hosted `web_search`, or `web.run` with `search_query` | Standalone `web.run` needs provider support plus Responses Lite or feature `standalone_web_search`, default off (`codex-rs/core/src/tools/spec_plan.rs:884-898`, `:1408-1415`; `codex-rs/features/src/lib.rs:1599-1601`). Queries take `q`, optional `recency` and `domains` (`codex-rs/codex-api/src/search.rs:91-100`). Modes `cached`, `indexed`, `live`, `disabled`; `--search` asks for live (`codex-rs/core/src/tools/hosted_spec.rs:15-19`). "Web search is a hosted tool, separate from sandboxed local command networking." (https://learn.chatgpt.com/docs/web-search) |
 
 ### Subagents and messaging
 
-| Tool | Mark | Source | Codex |
-|---|---|---|---|
-| Agent | `[R]` | Subagents spawned by name, tool not named: `.claude/skills/build-orchestration/SKILL.md:47`, `.claude/skills/simplify-audit/SKILL.md:87`; definitions in `.claude/agents/` | - |
-| SendMessage | `[R]` | `.claude/skills/build-orchestration/SKILL.md:139`, `.claude/scripts/agent-worktree.sh:135` | - |
-| ListAgents | `[D]` | "Lists the agents Claude can message with `SendMessage`" (`tools-reference:44`) | - |
+| Tool | Mark | Source | Codex equivalent | Behaviour difference |
+|---|---|---|---|---|
+| Agent | `[R]` | Subagents spawned by name, tool not named: `.claude/skills/build-orchestration/SKILL.md:47`, `.claude/skills/simplify-audit/SKILL.md:87`; definitions in `.claude/agents/` | none (no single spawn-and-return call) | Workaround, V1: `spawn_agent` returns an agent ID, then `wait_agent` returns final status and message (`codex-rs/core/src/tools/handlers/multi_agents_spec.rs:85`, `:454-467`, `:655-675`). V2/V3: `spawn_agent` needs `task_name` and `message`; `fork_turns` defaults to `all` (`multi_agents_spec.rs:178`, `:327`, `:472-499`). No per-call tool list, only role and model options (`multi_agents_spec.rs:136-153`). Hook matcher `Agent` is an alias for `spawn_agent` (`codex-rs/core/src/tools/hook_names.rs:43-49`). |
+| SendMessage | `[R]` | `.claude/skills/build-orchestration/SKILL.md:139`, `.claude/scripts/agent-worktree.sh:135` | V1 `send_input`; V2 `followup_task`; V3 `send_message` | V1: input is queued unless `interrupt: true`; a closed agent must be resumed first (`codex-rs/core/src/tools/handlers/multi_agents_spec.rs:187-220`, `:508-513`). V2: `followup_task` starts a turn on an idle target; V2 `send_message` queues and "Does not trigger a new turn" (`multi_agents_spec.rs:244`, `:257-282`). V3: "An idle worker starts a new turn in its existing conversation." (`codex-rs/core/src/tools/handlers/multi_agents_v2/send_message.rs:38-45`) |
+| ListAgents | `[D]` | "Lists the agents Claude can message with `SendMessage`" (`tools-reference:44`) | V2/V3 `list_agents`; V1 none | Lists live agents in the current root thread tree; optional `path_prefix`; returns `agent_name` and `agent_status` (`codex-rs/core/src/tools/handlers/multi_agents_spec.rs:338-353`). |
 
 ### User interaction and planning
 
-| Tool | Mark | Source | Codex |
-|---|---|---|---|
-| AskUserQuestion | `[R]` | Named to limit its use: `CLAUDE.md:42`, `CLAUDE.md:133` | - |
-| SendFeedback | `[R]` | `.claude/skills/ide-selection-guard/SKILL.md:17` | - |
-| EnterPlanMode | `[D]` | "Switches to plan mode to design an approach before coding" (`tools-reference:38`) | - |
-| ExitPlanMode | `[D]` | "Presents a plan for approval and exits plan mode" (`tools-reference:40`) | - |
-| TodoWrite | `[D]` | "Manages the session task checklist." "Disabled by default in favor of `TaskCreate`, `TaskGet`, `TaskList`, and `TaskUpdate`." (`tools-reference:76`) | - |
-| PushNotification | `[D]` | "Sends a desktop notification from a local session" (`tools-reference:53`) | - |
+| Tool | Mark | Source | Codex equivalent | Behaviour difference |
+|---|---|---|---|---|
+| AskUserQuestion | `[R]` | Named to limit its use: `CLAUDE.md:42`, `CLAUDE.md:133` | `message_user.request_user_input` | 1-3 questions, 2-3 options each; the client adds "Other" (`codex-rs/core/src/tools/handlers/request_user_input_spec.rs:53-123`). Root thread only, and Plan mode only unless `features.default_mode_request_user_input` is on, default off (`codex-rs/core/src/tools/handlers/request_user_input.rs:62-79`; `codex-rs/features/src/lib.rs:2380-2383`). |
+| SendFeedback | `[R]` | `.claude/skills/ide-selection-guard/SKILL.md:17` | none | Not model-callable. The user runs `/feedback` and chooses "a feedback category and whether to include logs" (https://learn.chatgpt.com/docs/cli/slash-commands#send-feedback-with-feedback). |
+| EnterPlanMode | `[D]` | "Switches to plan mode to design an approach before coding" (`tools-reference:38`) | none; user command `/plan [prompt]` | Plan mode allows "**non-mutating** actions that improve the plan" (`codex-rs/collaboration-mode-templates/templates/plan.md:19`). |
+| ExitPlanMode | `[D]` | "Presents a plan for approval and exits plan mode" (`tools-reference:40`) | none | Workaround: the model wraps the plan "in a `<proposed_plan>` block" and the CLI asks the user to implement it (`codex-rs/collaboration-mode-templates/templates/plan.md:96`; `codex-rs/tui/src/chatwidget/plan_implementation.rs:9`). |
+| TodoWrite | `[D]` | "Manages the session task checklist." "Disabled by default in favor of `TaskCreate`, `TaskGet`, `TaskList`, and `TaskUpdate`." (`tools-reference:76`) | `update_plan` | Items with `step` and `status` (`pending`, `in_progress`, `completed`); "At most one step can be in_progress at a time." Errors in Plan mode (`codex-rs/core/src/tools/handlers/plan_spec.rs:42-54`; `codex-rs/core/src/tools/handlers/plan.rs:85-96`). |
+| PushNotification | `[D]` | "Sends a desktop notification from a local session" (`tools-reference:53`) | none | Workaround: config `notify` runs a command on events such as `agent-turn-complete` (`codex-rs/core/src/config/mod.rs:829-844`). Not model-callable. |
 
 ### Skills and tool discovery
 
-| Tool | Mark | Source | Codex |
-|---|---|---|---|
-| Skill | `[R]` | Skills invoked by name, tool not named: `.claude/skills/session-start/SKILL.md:22`, `.claude/skills/plan-verify/SKILL.md:49` | `$name` mention (`research/skills.md`, Triggering) |
-| ToolSearch | `[D]` | "Searches for and loads deferred tools when tool search is enabled" (`tools-reference:77`) | - |
+| Tool | Mark | Source | Codex equivalent | Behaviour difference |
+|---|---|---|---|---|
+| Skill | `[R]` | Skills invoked by name, tool not named: `.claude/skills/session-start/SKILL.md:22`, `.claude/skills/plan-verify/SKILL.md:49` | user `$skill-name` or `/skills`; Codex also picks a skill by its description | A skill's main prompt is cut at 8,000 bytes with a warning (`codex-rs/ext/skills/src/render.rs:25`; `codex-rs/ext/skills/src/extension.rs:405-417`). `policy.allow_implicit_invocation: false` in `agents/openai.yaml` keeps a skill explicit-only (`codex-rs/skills/src/assets/samples/skill-creator/references/openai_yaml.md:47-49`). Model-side read where exposed: `skills.read`, defaulting to `SKILL.md` (`codex-rs/ext/skills/src/tools/read.rs:39-64`, `:106`). |
+| ToolSearch | `[D]` | "Searches for and loads deferred tools when tool search is enabled" (`tools-reference:77`) | `tool_search` | `query`, `limit` default 8; BM25 over deferred tool metadata; needs a supporting model (`codex-rs/tools/src/tool_discovery.rs:5-6`; `codex-rs/core/src/tools/handlers/tool_search_spec.rs:94`; `codex-rs/core/src/tools/spec_plan.rs:1110-1114`). |
 
 ### Scheduling and background work
 
-| Tool | Mark | Source | Codex |
-|---|---|---|---|
-| CronCreate | `[D]` | "Schedules a recurring or one-shot prompt within the current session." (`tools-reference:33`) | - |
-| CronDelete | `[D]` | "Cancels a session-scoped scheduled task by ID" (`tools-reference:34`) | - |
-| CronList | `[D]` | "Lists all session-scoped scheduled tasks" (`tools-reference:35`) | - |
-| ScheduleWakeup | `[D]` | "Reschedules the next iteration of a self-paced `/loop`" (`tools-reference:59`) | - |
-| RemoteTrigger | `[D]` | "Creates, updates, runs, and lists cloud scheduled tasks" (`tools-reference:56`) | - |
+| Tool | Mark | Source | Codex equivalent | Behaviour difference |
+|---|---|---|---|---|
+| CronCreate | `[D]` | "Schedules a recurring or one-shot prompt within the current session." (`tools-reference:33`) | none | App-level scheduled tasks only: "Codex CLI doesn't provide the Scheduled management interface." (https://learn.chatgpt.com/docs/automations?surface=app) |
+| CronDelete | `[D]` | "Cancels a session-scoped scheduled task by ID" (`tools-reference:34`) | none | As CronCreate. |
+| CronList | `[D]` | "Lists all session-scoped scheduled tasks" (`tools-reference:35`) | none | As CronCreate. |
+| ScheduleWakeup | `[D]` | "Reschedules the next iteration of a self-paced `/loop`" (`tools-reference:59`) | none | Workaround where exposed: `clock.sleep`, 1 ms to 12 hours, pauses the current turn; "The sleep ends early when new input arrives for the active turn." (`codex-rs/core/src/tools/handlers/sleep.rs:26-51`) |
+| RemoteTrigger | `[D]` | "Creates, updates, runs, and lists cloud scheduled tasks" (`tools-reference:56`) | none | ChatGPT Team Tasks run "in the cloud under the team's service account" (https://help.openai.com/en/articles/20001540-creating-and-managing-team-tasks-in-chatgpt). Not a CLI tool. |
 
 ### Worktrees
 
-| Tool | Mark | Source | Codex |
-|---|---|---|---|
-| EnterWorktree | `[D]` | "Creates an isolated git worktree and switches into it" (`tools-reference:39`) | - |
-| ExitWorktree | `[D]` | "Exits a worktree session and returns to the original directory." (`tools-reference:41`) | - |
+| Tool | Mark | Source | Codex equivalent | Behaviour difference |
+|---|---|---|---|---|
+| EnterWorktree | `[D]` | "Creates an isolated git worktree and switches into it" (`tools-reference:39`) | none | User command `/worktree`. Where the TUI exposes it, `create_worktree` makes a worktree but "The task stays in its existing checkout" and "Uncommitted changes are not copied." (`codex-rs/tui/src/managed_worktree_tool_specs.rs:9-12`) |
+| ExitWorktree | `[D]` | "Exits a worktree session and returns to the original directory." (`tools-reference:41`) | none | User command `/cd <path>`: "Codex continues the chat in the selected directory." (https://learn.chatgpt.com/docs/cli/slash-commands#change-directories-with-cd) |
 
 ### Other
 
-| Tool | Mark | Source | Codex |
-|---|---|---|---|
-| EndConversation | `[D]` | "Ends the session, in rare cases of sustained abusive input" (`tools-reference:37`) | - |
-| ReportFindings | `[D]` | "Reports code-review findings as a structured list" (`tools-reference:58`) | - |
-| LSP | `[D]` | "Code intelligence via language servers: jump to definitions, find references, report type errors and warnings." (`tools-reference:48`) | - |
+| Tool | Mark | Source | Codex equivalent | Behaviour difference |
+|---|---|---|---|---|
+| EndConversation | `[D]` | "Ends the session, in rare cases of sustained abusive input" (`tools-reference:37`) | none | User command `/quit` or `/exit` (`codex-rs/tui/src/slash_command.rs:113`). |
+| ReportFindings | `[D]` | "Reports code-review findings as a structured list" (`tools-reference:58`) | none | Workaround: `/review` or `codex review` runs a review session whose result has `findings` with priority and file line range (`codex-rs/protocol/src/protocol.rs:4016-4057`). |
+| LSP | `[D]` | "Code intelligence via language servers: jump to definitions, find references, report type errors and warnings." (`tools-reference:48`) | none | Workaround: an MCP server that provides the language operations (https://learn.chatgpt.com/docs/extend/mcp?surface=cli). |
 
 ### Tool names in the repo that match no row above
 
