@@ -66,6 +66,13 @@ What has to be verified, against which sources, before anything is handed to the
     | README instantiation checklist | Same checklist for the Codex repo |
 - Decisions:
   - Codex verifies what it can check itself, in the new repo. Claude verifies only what Codex needs to start: install, firewall domains, login. (User, 2026-12-12)
+  - Codex facts are verified through the browser relay. No official docs host can be allowlisted as docs-only. Source: `codex-repo-setup/research/docs-hosts.md`. (User, 2026-12-12)
+  - Install method: npm (`npm install -g @openai/codex`). It contacts only `registry.npmjs.org`, which is already allowlisted. Source: `codex-repo-setup/research/install.md`. (User, 2026-12-12)
+  - First run: `postCreateCommand` writes `~/.codex/config.toml` with `[projects."<repo root>"]` `trust_level = "trusted"` and `check_for_update_on_startup = false`. Updates come from rebuilding the container. Source: `codex-repo-setup/research/install.md`, First run. (User, 2026-12-12)
+  - Sign-in mode: ChatGPT account. Core hosts: `chatgpt.com` (model requests), `auth.openai.com` (sign-in, token refresh). Source: `codex-repo-setup/research/firewall-domains.md`. (User, 2026-12-12)
+  - Firewall: allow `chatgpt.com` and `auth.openai.com` only; drop `api.openai.com` from the archive list. `postCreateCommand` also writes `analytics.enabled = false`, `features.plugins = false`, `features.apps = false`, `feedback.enabled = false` to `~/.codex/config.toml`. No analytics go to external services. Source: `codex-repo-setup/research/firewall-domains.md`. (User, 2026-12-12)
+  - First sign-in: `codex login --device-auth` inside the container, code entered in a browser on the host. Device-code login must be enabled in ChatGPT security settings. Source: `codex-repo-setup/research/login.md`. (User, 2026-12-12)
+  - Credential volume: one named volume, `codex-credentials`, shared by every project, mounted at `/home/vscode/.codex` with `CODEX_HOME` pointing there. This is the same pattern as `claude-credentials`. Source: `codex-repo-setup/research/login.md`. (User, 2026-12-12)
 - Open questions:
 
 ## 4. Switching from Claude to Codex
@@ -88,3 +95,7 @@ When in the new repo's setup Claude stops working on it and Codex takes over, an
 | `docs/reference/codex-archive/` (all five files) | 2026-12-12 | 2, 3, 4 |
 | `README.md`, `.claude/settings.json`, `docs/permissions/v3-no-coauthor.md`, `docs/notes-system.md`, `context/tree.md` | 2026-12-08 | 3 |
 | `.claude/skills/memory/SKILL.md` | 2026-12-12 | 3 |
+| `codex-repo-setup/research/docs-hosts.md` | 2026-12-12 | 3 |
+| `codex-repo-setup/research/install.md` | 2026-12-12 | 3 |
+| `codex-repo-setup/research/firewall-domains.md` | 2026-12-12 | 3 |
+| `codex-repo-setup/research/login.md` | 2026-12-12 | 3 |
