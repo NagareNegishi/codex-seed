@@ -1,17 +1,28 @@
 <!-- Template skeleton. Replace every <placeholder>.
      Delete sections that do not apply. -->
 
+**First task**: verify the items in `docs/plans/codex-repo-setup.md`, section 3,
+table "Codex verifies in the new repo". Record each result in that section as
+the plan's rules say.
+
 **Skill work**: before polishing or adding a skill in `.agents/skills/`, read
-the authoring/polish guide for this tree (not yet written — TBD).
+the authoring/polish guide for this tree (not yet written - TBD).
 
 **Config work**: changes to `.codex/config.toml` (MCP servers, approval/sandbox
 policy, hooks) must cite the relevant developers.openai.com / learn.chatgpt.com
 docs and get user sign-off before writing.
 
 **Attribution**: never add Codex or OpenAI as author, co-author
-(`Co-Authored-By`), or contributor in anything that goes to git — commits,
+(`Co-Authored-By`), or contributor in anything that goes to git - commits,
 merges, tags, PRs. Not yet enforced by a hook (add one if Codex supports it -
 TBD); policy: `docs/permissions/v3-no-coauthor.md`.
+
+**Session notes and memory**: Codex equivalent of `docs/notes.md` and the
+`memory/` store not yet decided - TBD; see `docs/plans/codex-repo-setup.md`,
+section 3.
+
+**Codebase notes**: `<codebase-notes-index>` indexes how the project works.
+Read the note for an area before changing it. Fix the note if the change makes it wrong.
 
 **Doc voice**:
 - Planning or exploring options: keep intention and reasoning.
@@ -23,6 +34,7 @@ TBD); policy: `docs/permissions/v3-no-coauthor.md`.
 - Default concise; match answer length to question length.
 - No hedging words (may/might/could/possibly). Verify the claim, or drop it and
   say in one line what could not be verified.
+- Ask clarifying questions as plain text; do not use an interactive picker.
 - Verify version numbers, pricing, and API signatures against official docs, not memory.
 - Scope discipline (YAGNI): understand the real goal, then make the smallest change that meets it.
 
@@ -39,12 +51,12 @@ The dev environment runs in a Dev Container (`.devcontainer/`).
 
 ## Docs
 
-- `CONTEXT.md` + `context/` — fast-orientation index (parts, seams, invariants,
-  direction), citation-per-line, pulled on demand. Not a source of truth — see
+- `CONTEXT.md` + `context/` - fast-orientation index (parts, seams, invariants,
+  direction), citation-per-line, pulled on demand. Not a source of truth - see
   `CONTEXT.md` for the convention and which file to read per task.
-- `docs/progress.md` — read at session start; update after each major feature completes.
-- `docs/plans/` — per-feature product plan/decision files; read only the relevant file when working on a feature.
-- `docs/skills/` — plan/decision docs for the skill tooling itself (authoring guide + per-skill decision logs). Kept out of `docs/plans/` so product plans don't mix with tooling meta-docs.
+- `docs/progress.md` - read at session start; update after each major feature completes.
+- `docs/plans/` - per-feature product plan/decision files; read only the relevant file when working on a feature.
+- `docs/skills/` - plan/decision docs for the skill tooling itself (authoring guide + per-skill decision logs). Kept out of `docs/plans/` so product plans don't mix with tooling meta-docs.
 
 ## Reusables
 
@@ -78,7 +90,7 @@ and hooks). Check here before writing a new component or util; not part of any b
 
 ### Backend
 
-<Config file or env vars. One line per key: name — what it does, whether the app
+<Config file or env vars. One line per key: name - what it does, whether the app
 fails fast without it.>
 
 ### Frontend
@@ -104,10 +116,12 @@ Path aliases.>
 
 ## Skills
 
-- When writing or editing code: follow the code-commenting equivalent for this
-  tree (not yet written — TBD).
+- When writing or editing code: follow the code-commenting and code-discipline
+  equivalents for this tree (not yet written - TBD).
+- When working on UI or styling: follow the frontend-design equivalent for this
+  tree (not yet written - TBD).
 - When committing: follow the git-commit equivalent for this tree (not yet
-  written — TBD) — Conventional Commits, atomic commits, `feat`/`fix` need an
+  written - TBD) - Conventional Commits, atomic commits, `feat`/`fix` need an
   issue ref.
 <other skill pointers>
 
@@ -122,6 +136,26 @@ Path aliases.>
 - No AI-clichéd wording, anywhere - write like a person would.
 
 - Never write or edit outside `/workspaces/<root>` (scratchpad excepted).
+
+- Before offering or using any tool, interpreter or library, quote its line from `<container-tools-doc>`. Not listed: say "not available in this container" and stop. Never offer to install it or work around it.
+
+- "Read" from the user means the read-skill equivalent for this tree (not yet
+  written - TBD): read the whole file, never a grep or partial scan.
+
+- Do what is clearly left undone; never report it as a leftover. Verify what is unverified, or say nothing about it. Never raise noise (doubts, risks, "I didn't touch X").
+
+- Before raising an issue, gap, conflict or unverified claim (in chat, a plan or any doc):
+  1. Read every doc for the area in full (`docs/`, `<codebase-notes-dir>`, the plan) - docs only, no code. Judge again: if the docs settle it, drop it.
+  2. Only if it still stands, read the related code and tests in full. Judge again: if they settle it, drop it.
+  3. Raise it only if it survives both steps, citing the doc and code lines that support it.
+  One doc or code file read alone is never grounds to raise anything.
+
+- Every file change goes through a route the user reviews and accepts. Never
+  change a file through shell commands (`sed -i`, `awk`, `perl -i`, `tee`,
+  `>` / `>>` redirects, `git checkout`/`git restore` on a file, or any script
+  that writes). Codex mechanism for this not yet verified - TBD.
+
+- Never put real IDs or secrets in tracked or published text (tests, docs, commits, PRs, issues). Use made-up placeholders like `G-TEST123ABC`. A real non-secret ID may live only in local files: `<local-only paths, e.g. ignored drafts, memory/>`.
 
 - Never trigger the `/import` command in this repo. It is the only documented
   path by which Codex reads another agent's config (e.g. Claude's `.claude/`
