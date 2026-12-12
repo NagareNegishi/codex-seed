@@ -3,7 +3,7 @@ name: label-setup
 description: >
   Create or reconcile a repository's labels from the preset in `labels.yml`.
   Writes labels only — never deletes, never touches labels outside the preset.
-  Invoke with /label-setup.
+  Invoke with $label-setup.
 ---
 
 # Label Setup

@@ -3,7 +3,7 @@ name: comment-audit
 description: >
   Audit the repository for comment coverage and bring under-commented source up
   to standard. Walks one file at a time, proposes comments per file for approval,
-  and tracks progress to resume across sessions. Invoke with /comment-audit.
+  and tracks progress to resume across sessions. Invoke with $comment-audit.
 ---
 
 # Comment Audit
@@ -34,7 +34,7 @@ Audit only human-written source code. Skip:
 - generated code and migrations
 - minified and lock files
 - non-code files (data, docs, images, config)
-- the `.claude/` directory
+- the `.agents/` and `.codex/` directories
 
 Prefer the version-control tracked file list, then apply these skips.
 

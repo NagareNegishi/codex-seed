@@ -2,7 +2,7 @@
 name: unit-tests
 description: >
   Systematically add unit test coverage for existing source files in any project,
-  tracked across sessions. Use ONLY when the user runs /unit-tests <scan|plan|write>
+  tracked across sessions. Use ONLY when the user runs $unit-tests <scan|plan|write>
   — do NOT trigger on ordinary one-off requests to write a test.
 ---
 
@@ -10,8 +10,8 @@ description: >
 
 ## State files
 
-- `.claude/skills/unit-tests/files.json` — source file inventory + project test config
-- `.claude/skills/unit-tests/plan.md` — pending test cases and blockers
+- `.agents/skills/unit-tests/files.json` — source file inventory + project test config
+- `.agents/skills/unit-tests/plan.md` — pending test cases and blockers
 
 Outside of write mode, these two files are the ONLY files this skill may write.
 Write mode may additionally create or edit test files in the configured test location.

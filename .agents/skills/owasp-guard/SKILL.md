@@ -16,7 +16,7 @@ Guidance sourced from the official OWASP Cheat Sheet Series, cached locally.
 
 ## Cache
 
-Cache location: `.claude/skills/owasp-guard/cache/`
+Cache location: `.agents/skills/owasp-guard/cache/`
 
 ```
 cache/
@@ -24,16 +24,16 @@ cache/
 └── <CheatSheet>.md files
 ```
 
-Pre-cached cheat sheets are bundled with the skill in `.claude/skills/owasp-guard/cache/`.
-To update the cache, the user runs `/owasp-update` (see the `owasp-update` skill).
+Pre-cached cheat sheets are bundled with the skill in `.agents/skills/owasp-guard/cache/`.
+To update the cache, the user runs `$owasp-update` (see the `owasp-update` skill).
 This skill never fetches cheat sheets itself.
 
 ### Staleness Check
 
-Read `.claude/skills/owasp-guard/cache/last_updated.json`.
+Read `.agents/skills/owasp-guard/cache/last_updated.json`.
 If any required cheat sheet is missing from the JSON or has `fetched_at` older than 90 days, suggest:
 
-> "OWASP cheat sheet cache is over 90 days old. Run `/owasp-update` to refresh."
+> "OWASP cheat sheet cache is over 90 days old. Run `$owasp-update` to refresh."
 
 Do not block, do not auto-fetch. Continue with existing cached content.
 
@@ -50,19 +50,19 @@ configuration, environment variables, logging with sensitive data, deserializati
 
 ### Step 2: Identify Language and Load References
 
-Detect language/framework. Read `.claude/skills/owasp-guard/references/<language>.md` to determine
+Detect language/framework. Read `.agents/skills/owasp-guard/references/<language>.md` to determine
 which OWASP categories and cheat sheets are relevant.
 
-Available: `.claude/skills/owasp-guard/references/python.md`, `.claude/skills/owasp-guard/references/javascript.md`,
-`.claude/skills/owasp-guard/references/go.md`, `.claude/skills/owasp-guard/references/java.md`,
-`.claude/skills/owasp-guard/references/csharp.md`
+Available: `.agents/skills/owasp-guard/references/python.md`, `.agents/skills/owasp-guard/references/javascript.md`,
+`.agents/skills/owasp-guard/references/go.md`, `.agents/skills/owasp-guard/references/java.md`,
+`.agents/skills/owasp-guard/references/csharp.md`
 
 No matching reference file → use the checklist below with general OWASP guidance.
 
 ### Step 3: OWASP Top 10:2025 Checklist
 
 Check only relevant categories. Read cached cheat sheet content from
-`.claude/skills/owasp-guard/cache/` for guidance. If a required cheat sheet is not cached,
+`.agents/skills/owasp-guard/cache/` for guidance. If a required cheat sheet is not cached,
 note this in findings and continue with built-in knowledge.
 
 **A01 — Broken Access Control**: Authorization on every protected resource? Object ownership validated? Client-side-only access control? CORS restrictive? SSRF vectors?

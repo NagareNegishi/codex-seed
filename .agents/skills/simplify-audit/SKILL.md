@@ -3,7 +3,7 @@ name: simplify-audit
 description: >
   Systematically reduce redundancy and over-complication across an existing
   codebase, one file at a time, tracked across sessions. Use ONLY when the user
-  runs /simplify-audit <scan|plan|apply> - for the current diff use /simplify.
+  runs $simplify-audit <scan|plan|apply>.
 ---
 
 # Simplify Audit
@@ -14,8 +14,8 @@ between files. Resumable across sessions through the state files.
 
 ## State files
 
-- `.claude/skills/simplify-audit/files.json` - source inventory + project config
-- `.claude/skills/simplify-audit/findings.md` - pending findings and blockers
+- `.agents/skills/simplify-audit/files.json` - source inventory + project config
+- `.agents/skills/simplify-audit/findings.md` - pending findings and blockers
 
 Outside apply mode, these two files are the ONLY files this skill may write.
 
@@ -26,7 +26,7 @@ Outside apply mode, these two files are the ONLY files this skill may write.
 - Apply only what a finding names: the cited lines and the stated direction,
   nothing more. No unrelated refactors.
 - Simplicity axis only by default. To also run `correctness-adviser`, pass a
-  spec: `/simplify-audit plan <file> --spec <path>`. No spec, no correctness pass.
+  spec: `$simplify-audit plan <file> --spec <path>`. No spec, no correctness pass.
 - No new dependencies. No public API or exported-signature change unless a finding
   is explicitly about a dead export.
 - When editing, follow the `code-commenting` skill.
@@ -54,7 +54,7 @@ No argument and no named file: ask which mode to run. Read no files first.
    include and store one block per root. Per root:
    - Source root path and language.
    - Test command that runs the whole root's suite, not a single-file filter (a
-     simplification can span files). Confirm it from `CLAUDE.md`, `package.json`,
+     simplification can span files). Confirm it from `AGENTS.md`, `package.json`,
      or the `.csproj`.
 2. Glob source files under each root and classify each by simplification payoff:
    - `high` - large modules, visible duplication clusters, hand-rolled utilities,
@@ -85,7 +85,7 @@ Schema, paths relative to repo root:
 2. Process files with `"planned": null`, highest value first, at most 5 per run.
    Spawn one `simplicity-adviser` per file (parallel is fine). Each prompt carries
    the file path, its source root, the project's shared/util locations, and the
-   `CLAUDE.md` constraints. If `--spec <path>` was given and the doc describes this
+   `AGENTS.md` constraints. If `--spec <path>` was given and the doc describes this
    file's behavior, also spawn `correctness-adviser` with that spec.
 3. Take the `Problems` from each report only. Append them to `findings.md` as one
    `##` block for the file, one bullet per problem, keeping its `tag`, `severity`,

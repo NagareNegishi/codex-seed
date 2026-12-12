@@ -41,7 +41,7 @@ Any failure here stops the skill with no PR written.
 ## Labels
 
 7. Fetch the repo's labels once: `gh label list --json name --limit 500`.
-8. Every label the draft names must already exist. If any is missing, stop, list the missing names, and tell the user to run `/label-setup` — never create labels.
+8. Every label the draft names must already exist. If any is missing, stop, list the missing names, and tell the user to run `$label-setup` — never create labels.
 
 ## Assemble, confirm, run
 

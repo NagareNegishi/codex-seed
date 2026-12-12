@@ -35,7 +35,7 @@ Publish the issue draft by running the steps below in order.
 ## Labels
 
 6. Fetch the repo's labels once: `gh label list --json name --limit 500`.
-7. Every label the draft names must already exist. If any is missing, stop, list the missing names, and tell the user to run `/label-setup` — never create labels.
+7. Every label the draft names must already exist. If any is missing, stop, list the missing names, and tell the user to run `$label-setup` — never create labels.
 
 ## Assemble, confirm, run
 

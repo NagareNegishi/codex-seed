@@ -78,7 +78,7 @@ what to build for that unit, reconciled from the inputs above.
 ## Spawning rules
 
 - Subagents see none of this conversation. Every prompt carries:
-  the exact file paths, the spec extract for the unit, the applicable CLAUDE.md
+  the exact file paths, the spec extract for the unit, the applicable AGENTS.md
   constraints (`code-commenting` skill, no Claude attribution), and a demand for
   its report back.
 - Isolate every Bash agent (`implementer`, `whitebox-tester`, `mcdc-tester`, `debugger`)

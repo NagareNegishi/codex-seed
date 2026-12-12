@@ -20,7 +20,7 @@ Upgrade workflow only. Vulnerability detection belongs to the `owasp-*` skills; 
 - Upgrade one package: `<upgrade command, e.g. npm install <pkg>@<version>>`
 - Test suite: `<test command>`
 
-If these are still placeholders, detect the package manager from the project's manifest and lock files, take the test command from `CLAUDE.md`, and state the commands before using them.
+If these are still placeholders, detect the package manager from the project's manifest and lock files, take the test command from `AGENTS.md`, and state the commands before using them.
 
 ## Workflow
 

@@ -20,7 +20,7 @@ pattern that held, as plain text; write it only once approved.
 
 Do not write when the fact is any of:
 
-- derivable from the repo: code, structure, `git log`, `CLAUDE.md`, `docs/`
+- derivable from the repo: code, structure, `git log`, `AGENTS.md`, `docs/`
 - true only inside this conversation: a file just edited, a command just run
 - work status: that belongs in `docs/progress.md`, `docs/session/baton.md`, or an issue
 
@@ -110,7 +110,7 @@ an entry updates it in the same turn: one line, under the heading matching its t
 
 ## Boundaries
 
-- Steps 1-4 write only inside `memory/`. Promoting an entry into `CLAUDE.md` or a skill
+- Steps 1-4 write only inside `memory/`. Promoting an entry into `AGENTS.md` or a skill
   is a separate change and needs user review first.
 - Confirm before `rm` on an entry the user wrote or asked for.
 
@@ -124,6 +124,6 @@ grep -qxF 'memory/' .git/info/exclude || printf 'memory/\n' >> .git/info/exclude
 Use `.git/info/exclude`, not `.gitignore`: the store is personal and must not change the team's tracked files.
 
 Then write `memory/MEMORY.md`: a title, one line naming it the canonical store, and the
-type headings. Add one line to that repo's `CLAUDE.md` docs list pointing at `memory/`
+type headings. Add one line to that repo's `AGENTS.md` docs list pointing at `memory/`
 and at this skill, and copy `.claude/hooks/memory-path-guard.sh` with its two
 `settings.json` registrations.

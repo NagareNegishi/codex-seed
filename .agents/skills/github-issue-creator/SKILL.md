@@ -35,7 +35,7 @@ Allow admins to export user activity logs as CSV for compliance auditing. No cur
 ## Rules
 
 - Title: use `feat:`, `fix:`, `refactor:`, `docs:`, `chore:` prefix when obvious. Keep under 70 chars.
-- Labels: draw only from the preset `.claude/skills/label-setup/labels.yml` — never a label outside it. Keep the set small: usually one type label (e.g. `feature`, `bug`), optionally paired with one `priority:` label. Use an empty list when none apply.
+- Labels: draw only from the preset `.agents/skills/label-setup/labels.yml` — never a label outside it. Keep the set small: usually one type label (e.g. `feature`, `bug`), optionally paired with one `priority:` label. Use an empty list when none apply.
 - Each checkbox = a coherent unit of work. Not micro-steps, not mega-tasks.
 - Keep checkboxes between 4–20. If exceeding 20, consolidate first. If still over 20, split into separate issues — produce the first one, suggest follow-up titles with one-line descriptions, and ask the user if they want those written out.
 - Add `### Context` or `### Notes` only when there's genuinely useful background. Otherwise omit entirely.

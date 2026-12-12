@@ -2,15 +2,15 @@
 name: responsive-layout
 description: >
   Find and fix frontend layout issues that break at small window or mobile sizes.
-  Use when the user runs /responsive-layout <scan|audit|fix> or asks to make the UI responsive.
+  Use when the user runs $responsive-layout <scan|audit|fix> or asks to make the UI responsive.
 ---
 
 # Responsive Layout
 
 ## State files
 
-- `.claude/skills/responsive-layout/files.json` — frontend file inventory
-- `.claude/skills/responsive-layout/issues.md` — open issue list
+- `.agents/skills/responsive-layout/files.json` — frontend file inventory
+- `.agents/skills/responsive-layout/issues.md` — open issue list
 
 Outside of fix mode, these two files are the ONLY files this skill may write.
 Fix mode may additionally edit files listed in `files.json`.

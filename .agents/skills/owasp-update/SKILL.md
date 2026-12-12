@@ -1,7 +1,7 @@
 ---
 name: owasp-update
 description: >
-  Update the local OWASP cheat sheet cache. Use when the user explicitly runs /owasp-update
+  Update the local OWASP cheat sheet cache. Use when the user explicitly runs $owasp-update
   to refresh cached OWASP Cheat Sheet Series content for the current project's language.
 allowed-tools: Bash Read
 ---
@@ -9,7 +9,7 @@ allowed-tools: Bash Read
 # OWASP Cache Update
 
 Fetch or refresh OWASP Cheat Sheet Series content for the current project.
-This skill is user-invoked only (`/owasp-update`). It never runs automatically.
+This skill is user-invoked only (`$owasp-update`). It never runs automatically.
 
 ## Workflow
 
@@ -30,12 +30,12 @@ If no language detected, inform user and exit.
 
 ### 2. Read Reference File
 
-Load `.claude/skills/owasp-guard/references/<language>.md` to get the list
+Load `.agents/skills/owasp-guard/references/<language>.md` to get the list
 of required cheat sheet filenames for the detected language.
 
 ### 3. Check What Needs Updating
 
-Read `.claude/skills/owasp-guard/cache/last_updated.json` (create if missing).
+Read `.agents/skills/owasp-guard/cache/last_updated.json` (create if missing).
 
 **Primary — GitHub API** (requires `api.github.com`):
 
@@ -74,7 +74,7 @@ For each sheet that needs updating:
 curl -s "https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/<FILENAME>"
 ```
 
-Save to `.claude/skills/owasp-guard/cache/<FILENAME>`.
+Save to `.agents/skills/owasp-guard/cache/<FILENAME>`.
 
 Update `last_updated.json` entry:
 ```json

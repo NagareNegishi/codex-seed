@@ -3,9 +3,9 @@ name: main-sync
 description: >
   Keep personal docs in step with team changes merged to main, in a team repo
   where a bridge branch sits between main and the working branch. Run
-  /main-sync check after fetching, before pulling main: summarise incoming PRs,
+  $main-sync check after fetching, before pulling main: summarise incoming PRs,
   flag what blocks the pull, and say whether they touch the ongoing plan. Run
-  /main-sync apply after main is merged into the bridge branch: report, update
+  $main-sync apply after main is merged into the bridge branch: report, update
   context/tree.md and the personal notes the merge made wrong. Never pulls,
   merges, checks out, or commits.
 ---
@@ -26,7 +26,7 @@ Fill before first use. Until filled, stop and name the unfilled placeholder.
 
 ## State file
 
-`.claude/skills/main-sync/state.json`:
+`.agents/skills/main-sync/state.json`:
 
 ```json
 { "synced_to": "<sha>", "pending": "<sha> | null", "flagged": ["<path>"] }
@@ -52,10 +52,10 @@ line the user pastes after `!`. Output the line exactly, one per file.
 
 ## Flow (the user runs every git step except the fetch)
 
-1. `/main-sync check` - fetches `origin/main`, any branch.
+1. `$main-sync check` - fetches `origin/main`, any branch.
 2. User pulls local `main`.
 3. User merges `main` into `<bridge-branch>`.
-4. `/main-sync apply` - on `<bridge-branch>`.
+4. `$main-sync apply` - on `<bridge-branch>`.
 5. User switches to the working branch and merges `<bridge-branch>` into it.
 6. User runs the Restore lines on the working branch. Restoring earlier blocks
    the switch: a flagged file with local edits stops a checkout that changes it.
