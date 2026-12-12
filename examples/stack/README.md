@@ -20,6 +20,20 @@ Every folder above leaves project-specific values in place (names, timezones,
 app-specific domains/keys) — its `README.md` lists exactly which ones to
 replace.
 
+## Claude Code lines
+
+These files come from projects that ran Claude Code, so they still carry its
+setup: the `claude-code` feature, the `claude-credentials` volume,
+`CLAUDE_CONFIG_DIR`, `NODE_OPTIONS`, the `claude-onboarding` step and
+`api.anthropic.com` in the firewall. Don't merge those. The seed's Codex setup
+replaces them.
+
+`static-site/` and `node-supabase/` ship whole files, not fragments. If you
+copy one over the seed's file, take the Claude lines out and keep the seed's
+Codex pieces: the `codex-credentials` mount and volume, `CODEX_HOME`, the
+`codex-install` and `codex-config` steps, the vscode-owned Codex home in the
+`Dockerfile`, and `chatgpt.com` and `auth.openai.com` in the firewall.
+
 ## `browser-extension/` is not a dev-container stack
 
 That folder holds Kajitor's Manifest V3 extension build (esbuild + TypeScript

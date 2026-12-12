@@ -384,7 +384,7 @@ examples/
     │   ├── README.md        states up front this is not a dev-container stack, lists the placeholder tokens and where each appears
     │   └── tsconfig.json    @types/chrome, noEmit true since esbuild transpiles, erasableSyntaxOnly for the TS 7 compiler
     ├── cpp/
-    │   ├── devcontainer.json       fragments to copy: node feature (Claude Code needs it on this base image), cpptools-extension-pack; no forwardPorts since the GUI runs on the host
+    │   ├── devcontainer.json       fragments to copy: node feature (the Codex npm install needs it on this base image), cpptools-extension-pack; no forwardPorts since the GUI runs on the host
     │   ├── docker-compose.yml      single app service, no database; a commented stub marks where a second Node sync-server service would go
     │   ├── Dockerfile              JUCE example base image plus ninja, clang-tools, and JUCE 8.0.12 built and installed at image build time
     │   ├── project-firewall.sh     stack domain block: npm registry, OSV, VS Code marketplace; no C++-specific domains, since JUCE is fetched before the firewall exists
@@ -406,6 +406,12 @@ examples/
     │   ├── Dockerfile              dotnet base image plus postgresql-client, with dotnet-ef installed as the vscode user
     │   ├── project-firewall.sh     stack domain block: NuGet, VS Code marketplace, dotnetcli, shadcn
     │   └── README.md               how to merge this .NET + PostgreSQL example's dev-container pieces into the seed placeholders, which values stay project-specific, and the optional frontend-node-modules mount
+    ├── node-supabase/
+    │   ├── devcontainer.json       whole seed-shaped file: docker-in-docker feature, labelled ports with requireLocalPort, one node_modules volume per package, Supabase CLI and node-modules postCreateCommand steps
+    │   ├── docker-compose.yml      single app service that mounts only this project, not all of /workspaces
+    │   ├── project-firewall.sh     Docker-in-Docker variant of the seed firewall: leaves Docker's chains alone, filters forwarded traffic through DOCKER-USER, adds GitHub packages ranges, ghcr.io and Supabase domains
+    │   ├── README.md               how to merge this Docker-in-Docker example into the seed placeholders, and which placeholders to replace
+    │   └── setup-node-modules.sh   run from postCreateCommand: chowns the root-owned node_modules volumes, then npm ci where a volume is empty
     ├── node-vite/
     │   ├── devcontainer.json       fragments to copy: node feature, forwardPorts for the Vite dev server, npm install postCreateCommand, eslint/prettier/tailwindcss/vitest extensions
     │   ├── docker-compose.yml      single app service, no database; optional env_file for local secrets
@@ -419,7 +425,13 @@ examples/
     │   ├── Dockerfile              Python base image plus postgresql-client and firewall tools; uv installed by copying the pinned binary out of Astral's own image
     │   ├── project-firewall.sh     stack domain block: PyPI, npm registry, shadcn, VS Code marketplace, plus api.osv.dev for the owasp-* skills
     │   └── README.md               how to merge this FastAPI + PostgreSQL example's dev-container pieces into the seed placeholders, which values stay project-specific, and the backend dependency set for reference
-    └── README.md    how each stack folder maps onto the seed's `.devcontainer/` placeholders, and the merge/delete workflow
+    ├── static-site/
+    │   ├── devcontainer.json       whole file for a python3 http.server site: forwarded port with label, firewall on start
+    │   ├── docker-compose.yml      single app service, no database
+    │   ├── Dockerfile              seed debian base image plus firewall tools and python3
+    │   ├── project-firewall.sh     the seed firewall without the Docker-in-Docker parts; allows DNS, GitHub, Anthropic and npm
+    │   └── README.md               how to merge this static-site example into the seed placeholders, and which placeholders to replace
+    └── README.md    how each stack folder maps onto the seed's `.devcontainer/` placeholders, the merge/delete workflow, and the Claude Code lines not to merge
 └── README.md    top-level index: points to stack/ (dev-container setups) and cicd/ (pipelines); neither group is wired into anything
 ```
 

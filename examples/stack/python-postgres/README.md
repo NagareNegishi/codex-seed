@@ -20,8 +20,7 @@ into the seed's `.devcontainer/` placeholders:
   bind-mount perf — included directly here, not optional), `ms-python.python`
   extension, `postCreateCommand` entries. The `backend` step guards on
   `pyproject.toml` existing (`if [ -f pyproject.toml ]; then uv sync; fi`) so
-  a missing file doesn't block the `frontend`/`claude-onboarding` steps that
-  follow — useful before the backend is scaffolded yet. `shell-env` builds
+  a missing file doesn't block the `frontend` step that follows — useful before the backend is scaffolded yet. `shell-env` builds
   `DATABASE_URL` in SQLAlchemy/asyncpg form
   (`postgresql+asyncpg://user:pass@db:5432/db`) from the `.env` `POSTGRES_*`
   vars, read by both the FastAPI app and Alembic.
