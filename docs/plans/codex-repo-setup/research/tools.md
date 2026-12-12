@@ -14,6 +14,8 @@ Marks:
 
 Codex column `-`: not researched yet.
 
+`tools-reference:N`: line N of https://code.claude.com/docs/en/tools-reference.md (raw text, opened 2026-12-13), in the built-in tools table.
+
 ### Files
 
 | Tool | Mark | Source | Codex |
@@ -31,8 +33,8 @@ Codex column `-`: not researched yet.
 | Tool | Mark | Source | Codex |
 |---|---|---|---|
 | Bash | `[R]` | `.claude/settings.json:11`, `.claude/settings.json:112`, `.claude/agents/debugger.md:6`, `.claude/skills/owasp-update/SKILL.md:6` | `exec_command`; see Shell |
-| Monitor | `[M]` | session tool list | - |
-| TaskStop | `[M]` | session tool list | - |
+| Monitor | `[D]` | "Runs a command in the background and feeds each output line back to Claude" (`tools-reference:49`) | - |
+| TaskStop | `[D]` | "Stops a running background task by ID." (`tools-reference:74`) | - |
 | BashOutput | `[D]` | Removed: an alias of TaskOutput ("with `BashOutput` accepted as an alias"), and the TaskOutput entry begins "Removed in Claude Code v2.1.277". https://code.claude.com/docs/en/agent-sdk/python | none needed |
 | KillShell | `[D]` | Old name of TaskStop: "`KillShell` and `KillBash` map to `TaskStop`". https://code.claude.com/docs/en/agent-sdk/typescript | see TaskStop |
 
@@ -49,7 +51,7 @@ Codex column `-`: not researched yet.
 |---|---|---|---|
 | Agent | `[R]` | Subagents spawned by name, tool not named: `.claude/skills/build-orchestration/SKILL.md:47`, `.claude/skills/simplify-audit/SKILL.md:87`; definitions in `.claude/agents/` | - |
 | SendMessage | `[R]` | `.claude/skills/build-orchestration/SKILL.md:139`, `.claude/scripts/agent-worktree.sh:135` | - |
-| ListAgents | `[M]` | session tool list | - |
+| ListAgents | `[D]` | "Lists the agents Claude can message with `SendMessage`" (`tools-reference:44`) | - |
 
 ### User interaction and planning
 
@@ -57,42 +59,42 @@ Codex column `-`: not researched yet.
 |---|---|---|---|
 | AskUserQuestion | `[R]` | Named to limit its use: `CLAUDE.md:42`, `CLAUDE.md:133` | - |
 | SendFeedback | `[R]` | `.claude/skills/ide-selection-guard/SKILL.md:17` | - |
-| EnterPlanMode | `[M]` | session tool list | - |
-| ExitPlanMode | `[M]` | session tool list | - |
-| TodoWrite | `[M]` | memory | - |
-| PushNotification | `[M]` | session tool list | - |
+| EnterPlanMode | `[D]` | "Switches to plan mode to design an approach before coding" (`tools-reference:38`) | - |
+| ExitPlanMode | `[D]` | "Presents a plan for approval and exits plan mode" (`tools-reference:40`) | - |
+| TodoWrite | `[D]` | "Manages the session task checklist." "Disabled by default in favor of `TaskCreate`, `TaskGet`, `TaskList`, and `TaskUpdate`." (`tools-reference:76`) | - |
+| PushNotification | `[D]` | "Sends a desktop notification from a local session" (`tools-reference:53`) | - |
 
 ### Skills and tool discovery
 
 | Tool | Mark | Source | Codex |
 |---|---|---|---|
 | Skill | `[R]` | Skills invoked by name, tool not named: `.claude/skills/session-start/SKILL.md:22`, `.claude/skills/plan-verify/SKILL.md:49` | `$name` mention (`research/skills.md`, Triggering) |
-| ToolSearch | `[M]` | session tool list | - |
+| ToolSearch | `[D]` | "Searches for and loads deferred tools when tool search is enabled" (`tools-reference:77`) | - |
 
 ### Scheduling and background work
 
 | Tool | Mark | Source | Codex |
 |---|---|---|---|
-| CronCreate | `[M]` | session tool list | - |
-| CronDelete | `[M]` | session tool list | - |
-| CronList | `[M]` | session tool list | - |
-| ScheduleWakeup | `[M]` | session tool list | - |
-| RemoteTrigger | `[M]` | session tool list | - |
+| CronCreate | `[D]` | "Schedules a recurring or one-shot prompt within the current session." (`tools-reference:33`) | - |
+| CronDelete | `[D]` | "Cancels a session-scoped scheduled task by ID" (`tools-reference:34`) | - |
+| CronList | `[D]` | "Lists all session-scoped scheduled tasks" (`tools-reference:35`) | - |
+| ScheduleWakeup | `[D]` | "Reschedules the next iteration of a self-paced `/loop`" (`tools-reference:59`) | - |
+| RemoteTrigger | `[D]` | "Creates, updates, runs, and lists cloud scheduled tasks" (`tools-reference:56`) | - |
 
 ### Worktrees
 
 | Tool | Mark | Source | Codex |
 |---|---|---|---|
-| EnterWorktree | `[M]` | session tool list | - |
-| ExitWorktree | `[M]` | session tool list | - |
+| EnterWorktree | `[D]` | "Creates an isolated git worktree and switches into it" (`tools-reference:39`) | - |
+| ExitWorktree | `[D]` | "Exits a worktree session and returns to the original directory." (`tools-reference:41`) | - |
 
 ### Other
 
 | Tool | Mark | Source | Codex |
 |---|---|---|---|
-| EndConversation | `[M]` | session tool list | - |
-| ReportFindings | `[M]` | session tool list | - |
-| LSP | `[M]` | memory | - |
+| EndConversation | `[D]` | "Ends the session, in rare cases of sustained abusive input" (`tools-reference:37`) | - |
+| ReportFindings | `[D]` | "Reports code-review findings as a structured list" (`tools-reference:58`) | - |
+| LSP | `[D]` | "Code intelligence via language servers: jump to definitions, find references, report type errors and warnings." (`tools-reference:48`) | - |
 
 ### Tool names in the repo that match no row above
 
