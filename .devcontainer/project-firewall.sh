@@ -65,7 +65,6 @@ done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 
 
 # Resolve and add other allowed domains
-# api.anthropic.com — essential for Claude Code to function
 # registry.npmjs.org — essential for npm installs
 # api.osv.dev — vulnerability database, used by the owasp-* skills
 # chatgpt.com - Codex CLI model requests when signed in with a ChatGPT account
@@ -75,7 +74,6 @@ done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 # <placeholder> Add stack domains below, one per line ending in \
 # (e.g. NuGet, VS Code marketplace — see examples/<stack>/ for a ready-made block)
 for domain in \
-    "api.anthropic.com" \
     "registry.npmjs.org" \
     "api.osv.dev" \
     "chatgpt.com" \

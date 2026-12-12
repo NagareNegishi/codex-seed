@@ -271,11 +271,11 @@ context/
 .devcontainer/
 ├── .env.example          empty placeholder env template; fill once a stack's own .env.example is merged in
 ├── codex-config.sh         run from postCreateCommand: writes Codex global settings to $CODEX_HOME/config.toml once per volume and appends the repo's trust entry
-├── devcontainer-lock.json  pins the three dev container features (Node, Claude Code, GitHub CLI) to digests
-├── devcontainer.json       generic dev container: app service, Node/Claude Code/GitHub CLI features, Codex CLI npm install and config, claude-credentials and codex-credentials mounts, CODEX_HOME, `<placeholder>` forwardPorts/mounts/extensions/env for a stack to fill in
-├── docker-compose.yml      generic compose: single app service with firewall capabilities and the shared claude-credentials and codex-credentials volumes; stack services/volumes are placeholders
+├── devcontainer-lock.json  pins the two dev container features (Node, GitHub CLI) to digests
+├── devcontainer.json       generic dev container: app service, Node/GitHub CLI features, Codex CLI npm install and config, codex-credentials mount, CODEX_HOME, `<placeholder>` forwardPorts/mounts/extensions/env for a stack to fill in
+├── docker-compose.yml      generic compose: single app service with firewall capabilities and the shared codex-credentials volume; stack services/volumes are placeholders
 ├── Dockerfile              generic debian base image plus firewall tools and the vscode-owned Codex home only; swap the base image and add stack packages per examples/<stack>/
-└── project-firewall.sh     default-deny outbound firewall run on every container start: DNS, SSH, localhost, GitHub ranges, a short baseline allowlist (Anthropic, npm, OSV, Codex: chatgpt.com, auth.openai.com); blocks IPv6; self-checks that example.com is unreachable and the GitHub API is reachable
+└── project-firewall.sh     default-deny outbound firewall run on every container start: DNS, SSH, localhost, GitHub ranges, a short baseline allowlist (npm, OSV, Codex: chatgpt.com, auth.openai.com); blocks IPv6; self-checks that example.com is unreachable and the GitHub API is reachable
 ```
 
 ## docs/

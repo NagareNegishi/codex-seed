@@ -49,7 +49,7 @@ What has to be verified, against which sources, before anything is handed to the
     |---|---|
     | `.devcontainer/`: Claude Code feature, `claude-onboarding` | Codex install (archive `.devcontainer/devcontainer.json` line 58: `npm install -g @openai/codex`), any first-run step to skip |
     | Firewall allowlist (`api.anthropic.com`) | Domains Codex needs (archive `.devcontainer/project-firewall.sh` lines 80-82: `api.openai.com`, `auth.openai.com`, `chatgpt.com`, unsourced) |
-    | `claude-credentials` volume, `docs/reference/Claude Code — WSL credential extraction.md` | Where Codex stores its login, persisting it in a volume, login in a container with no browser |
+    | `claude-credentials` volume, `CLAUDE_CONFIG_DIR`, `docs/reference/Claude Code — WSL credential extraction.md` | Where Codex stores its login, persisting it in a volume, login in a container with no browser |
 
   - Codex verifies in the new repo:
 
@@ -64,6 +64,7 @@ What has to be verified, against which sources, before anything is handed to the
     | `.claude/rules/` (path-scoped rules) | Path-scoped instructions in Codex |
     | `docs/notes.md` with its harness `MEMORY.md` index (`docs/notes-system.md`); in-repo `memory/` store (`.claude/skills/memory/SKILL.md`) | Codex memory, if any |
     | README instantiation checklist | Same checklist for the Codex repo |
+    | `NODE_OPTIONS=--max-old-space-size=4096` in `devcontainer.json` (Node memory limit for Claude Code) | Whether the Codex CLI needs a Node memory limit or similar runtime setting |
 - Decisions:
   - Codex verifies what it can check itself, in the new repo. Claude verifies only what Codex needs to start: install, firewall domains, login. (User, 2026-12-12)
   - Codex facts are verified through the browser relay. No official docs host can be allowlisted as docs-only. Source: `codex-repo-setup/research/docs-hosts.md`. (User, 2026-12-12)

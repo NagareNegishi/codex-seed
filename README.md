@@ -1,12 +1,12 @@
 # Project Seed
 
-Template repository: a stack-agnostic dev container with a Claude Code sandbox
+Template repository: a stack-agnostic dev container with a Codex CLI sandbox
 behind an outbound firewall, plus portable skills, path-scoped rules, and
 reference docs. New projects start from this repo (GitHub → "Use this template").
 
 ## Layout
 
-- `.devcontainer/` - generic container: app service, firewall, Claude Code, Codex CLI. Placeholders marked `<placeholder>`.
+- `.devcontainer/` - generic container: app service, firewall, Codex CLI. Placeholders marked `<placeholder>`.
 - `.claude/` — permissions (`settings.json`), path-scoped rules example, portable skills.
 - `CONTEXT.md` + `context/` — skeleton for a per-project fast-orientation index (parts,
   seams, invariants, direction), citation-per-line, pulled on demand rather than
@@ -44,12 +44,6 @@ reference docs. New projects start from this repo (GitHub → "Use this template
    has settled, fill in `CONTEXT.md` + `context/` (or delete both if the project
    stays small enough that CLAUDE.md covers orientation on its own).
 
-## Claude credentials volume
-
-`docker-compose.yml` mounts a volume with the fixed name `claude-credentials`:
-every project built from this seed shares one Claude login/config. Log in once
-in any of them; delete the volume to reset.
-
 ## Codex
 
 The container installs the Codex CLI with npm when it is created. Rebuild the
@@ -75,7 +69,7 @@ Sources: `docs/plans/codex-repo-setup.md`, section 3.
 ## Firewall
 
 `.devcontainer/project-firewall.sh` allows GitHub (dynamic IP ranges),
-`api.anthropic.com`, `registry.npmjs.org`, `api.osv.dev` (owasp-* skills),
+`registry.npmjs.org`, `api.osv.dev` (owasp-* skills),
 and `chatgpt.com` and `auth.openai.com` (Codex CLI).
 Add stack domains at the marked insertion point — examples ship ready-made blocks.
 
