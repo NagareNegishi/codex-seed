@@ -13,13 +13,15 @@ config="$CODEX_HOME/config.toml"
 if [ ! -f "$config" ]; then
     # Top-level keys must precede any [table], so they go in first.
     # The update check is off because a container rebuild updates Codex.
-    # The rest stop traffic to analytics, plugin sync, ChatGPT apps and feedback upload.
+    # The next four stop traffic to analytics, plugin sync, ChatGPT apps and feedback upload.
+    # The last puts skill descriptions in the catalog, so skills match on them, not only on names.
     cat > "$config" <<'EOF'
 check_for_update_on_startup = false
 analytics.enabled = false
 features.plugins = false
 features.apps = false
 feedback.enabled = false
+features.omit_skill_descriptions = false
 EOF
 fi
 

@@ -14,8 +14,9 @@ How the Codex CLI is set up in this dev container. Decisions and dates:
   `research/volume-ownership.md`.
 - Config: `.devcontainer/codex-config.sh` writes the global settings to
   `config.toml` once per volume (update check, analytics, plugin sync, ChatGPT
-  apps and feedback upload off) and appends each repo's trust entry. Sources:
-  `research/install.md`, `research/firewall-domains.md`.
+  apps and feedback upload off; skill descriptions on) and appends each repo's
+  trust entry. Sources: `research/install.md`, `research/firewall-domains.md`,
+  `research/skills.md`.
 - Firewall: `chatgpt.com` (model requests) and `auth.openai.com` (sign-in, token
   refresh). Source: `research/firewall-domains.md`.
 - Sign-in: run `codex login` in WSL on the host, copy `~/.codex/auth.json` into
