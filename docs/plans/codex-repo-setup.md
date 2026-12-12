@@ -66,7 +66,12 @@ What has to be verified, against which sources, before anything is handed to the
     | `docs/notes.md` with its harness `MEMORY.md` index (`docs/notes-system.md`); in-repo `memory/` store (`.claude/skills/memory/SKILL.md`) | Codex memory, if any |
     | README instantiation checklist | Same checklist for the Codex repo |
     | `NODE_OPTIONS=--max-old-space-size=4096` in `devcontainer.json` (Node memory limit for Claude Code) | Whether the Codex CLI needs a Node memory limit or similar runtime setting |
+
+  - Skills (`.claude/skills/` row): Codex loads repo skills from `.agents/skills/<name>/SKILL.md` (YAML front matter with `name` and `description`). `$name` triggers a skill explicitly. A plain request triggers it implicitly, matched on the skill name by default (`omit_skill_descriptions` is on). Source: `codex-repo-setup/research/skills.md`.
+  - Skills trial in this container, 2026-12-12, Codex CLI 0.177.3, test skill `.agents/skills/skill-check/SKILL.md` (removed after the trial): `/skills` -> List skills showed it; `$skill-check` ran it; the plain request "run a skill check" in a new session made Codex pick it ("I'll use the skill-check skill"). Source: user's trial run.
+  - All 36 skills in `.claude/skills/` were copied unchanged to `.agents/skills/`. Codex 0.177.3 lists all 36 in `/skills` -> List skills, including the 10 with Claude's `disable-model-invocation` field and the 2 with `allowed-tools`. Source: user's trial run, 2026-12-12.
 - Decisions:
+  - Skills are copied to `.agents/skills/` before handover; `.claude/skills/` stays until Claude's setup is removed. (User, 2026-12-12)
   - Codex verifies what it can check itself, in the new repo. Claude verifies only what Codex needs to start: install, firewall domains, login. (User, 2026-12-12)
   - Codex facts are verified through the browser relay. No official docs host can be allowlisted as docs-only. Source: `codex-repo-setup/research/docs-hosts.md`. (User, 2026-12-12)
   - Install method: npm (`npm install -g @openai/codex`). It contacts only `registry.npmjs.org`, which is already allowlisted. Source: `codex-repo-setup/research/install.md`. (User, 2026-12-12)
@@ -104,3 +109,4 @@ When in the new repo's setup Claude stops working on it and Codex takes over, an
 | `codex-repo-setup/research/firewall-domains.md` | 2026-12-12 | 3 |
 | `codex-repo-setup/research/login.md` | 2026-12-12 | 3 |
 | `codex-repo-setup/research/volume-ownership.md` | 2026-12-12 | 3 |
+| `codex-repo-setup/research/skills.md` | 2026-12-13 | 3 |
