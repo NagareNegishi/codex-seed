@@ -18,6 +18,15 @@ Research for `docs/plans/codex-repo-setup.md`, section 3: where Codex keeps its 
 - The file isn't tied to a machine, path or Unix user. It keeps the ChatGPT user and workspace identity. Sources: `codex-rs/login/src/auth/storage.rs:245-255`; `codex-rs/login/src/token_data.rs:50-53`.
 - `codex login --device-auth` requires device-code login to be enabled: "ChatGPT security settings (personal account) or ChatGPT workspace permissions (workspace admin)." The one-time code is entered in a browser on another device. Source: same auth page.
 
+## Browser sign-in from WSL2
+
+Checked 2026-12-12.
+
+- Codex's browser sign-in waits on a local callback server, "default `localhost:1455`". Source: https://learn.chatgpt.com/docs/auth.md
+- The redirect targets IPv4 loopback: `let redirect_uri = format!("http://127.0.0.1:{actual_port}/auth/callback");`. Source: `codex-rs/login/src/server.rs` on `main`.
+- WSL2 `localhostForwarding` defaults to `true`: "ports bound to wildcard or localhost in the WSL 2 VM should be connectable from the host via `localhost:port`." Source: https://learn.microsoft.com/en-us/windows/wsl/wsl-config (updated 2026-10-16).
+- In the default NAT mode, "you can access it from a Windows app (like your Edge or Chrome internet browser) using `localhost`". Source: https://learn.microsoft.com/en-us/windows/wsl/networking#accessing-linux-networking-apps-from-windows-localhost (updated 2025-08-06).
+
 ## Refresh and invalidation
 
 - The CLI refreshes the token on its own and writes the result back to `auth.json`, replacing the file by rename. The volume must therefore be writable by the CLI user. Sources: `codex-rs/login/src/auth/manager.rs:245-246,1834-1841`; `codex-rs/login/src/auth/storage.rs:274-292`.
