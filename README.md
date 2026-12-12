@@ -66,13 +66,9 @@ volume it writes `config.toml` with the update check, analytics, plugin sync,
 ChatGPT apps and feedback upload turned off. Each project then adds an entry
 that marks its repo root as trusted, so Codex does not ask on first start.
 
-First sign-in, once per volume:
-
-1. Turn on device-code login in ChatGPT security settings (personal account)
-   or workspace permissions (workspace admin).
-2. In the container, run `codex login --device-auth`.
-3. In a browser on the host, open `https://auth.openai.com/codex/device` and
-   enter the one-time code.
+First sign-in, once per volume: sign in with the Codex CLI in WSL, then copy
+`auth.json` into the volume. Steps:
+`docs/reference/codex-wsl-credential-extraction.md`.
 
 Sources: `docs/plans/codex-repo-setup.md`, section 3.
 

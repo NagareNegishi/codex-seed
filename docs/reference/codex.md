@@ -18,8 +18,10 @@ How the Codex CLI is set up in this dev container. Decisions and dates:
   `research/install.md`, `research/firewall-domains.md`.
 - Firewall: `chatgpt.com` (model requests) and `auth.openai.com` (sign-in, token
   refresh). Source: `research/firewall-domains.md`.
-- Sign-in: turn on device-code login in ChatGPT, then run
-  `codex login --device-auth` in the container. Source: `research/login.md`.
+- Sign-in: run `codex login` in WSL on the host, copy `~/.codex/auth.json` into
+  the `codex-credentials` volume, chown it to 1000:1000, then remove the CLI and
+  `~/.codex` from WSL without `codex logout`. Steps:
+  `docs/reference/codex-wsl-credential-extraction.md`. Source: `research/login.md`.
 
 ## Sandbox
 

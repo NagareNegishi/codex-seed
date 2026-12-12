@@ -319,6 +319,7 @@ docs/
 │   │   ├── ses-rejection-notes.md  worked example: timeline of an AWS SES production-access rejection and the move to a different email provider
 │   │   └── stack-decisions.md     worked example: production stack decisions against AWS pricing checked on a fixed date; verify before reusing, pricing models shift
 │   ├── Claude Code — WSL credential extraction.md  workaround for authenticating Claude Code inside a Dev Container with no browser: auth in WSL, extract the credentials file, inject it into the Docker volume
+│   ├── codex-wsl-credential-extraction.md          Codex CLI sign-in for the container: log in in WSL, copy auth.json into the codex-credentials volume, remove the CLI from WSL
 │   ├── Cookie storage for JWTs.md                  explainer on httpOnly refresh cookies versus localStorage, the end-to-end auth flow, and silent refresh with a concurrency lock
 │   ├── deployment-setup.md                         reference for deploying a project: AWS infrastructure, secrets configuration, EC2 setup; see production-checklist.md for pre-launch hardening
 │   ├── Dev Containers.md                           notes on Dev Containers and the Claude Code feature: spec links, key concepts, setup flow
