@@ -32,6 +32,7 @@ Checked 2026-12-12.
 - The CLI refreshes the token on its own and writes the result back to `auth.json`, replacing the file by rename. The volume must therefore be writable by the CLI user. Sources: `codex-rs/login/src/auth/manager.rs:245-246,1834-1841`; `codex-rs/login/src/auth/storage.rs:274-292`.
 - "Do not share the same file across concurrent jobs or multiple machines." Source: https://learn.chatgpt.com/docs/auth/ci-cd-auth.md#operational-guardrails
 - The CLI recognizes expired, reused and invalidated refresh tokens (`"refresh_token_reused"`). Source: `codex-rs/login/src/auth/manager.rs:1902-1911`.
+- `codex login status` reports the login state ("Show login status."). Source: `codex-rs/cli/src/main.rs:560`.
 - `codex logout`, and any new login started in a home that already has credentials, revokes the stored credential. Source: `codex-rs/cli/src/login.rs:130-159,462-469,741-746`.
 
 ## Other data in `CODEX_HOME`

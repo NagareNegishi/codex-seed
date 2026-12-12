@@ -114,3 +114,5 @@ When in the new repo's setup Claude stops working on it and Codex takes over, an
 | `codex-repo-setup/research/login.md` | 2026-12-12 | 3 |
 | `codex-repo-setup/research/volume-ownership.md` | 2026-12-12 | 3 |
 | `codex-repo-setup/research/skills.md` | 2026-12-13 | 3 |
+| `codex-repo-setup/research/config.md` | 2026-12-13 | 3 |
+| `codex-repo-setup/research/cli-surface.md` | 2026-12-13 | 3 |

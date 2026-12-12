@@ -14,7 +14,9 @@ Marks:
 
 `tools-reference:N`: line N of https://code.claude.com/docs/en/tools-reference.md (raw text, opened 2026-12-13), in the built-in tools table.
 
-Codex column: `none` means no model-callable tool with the same contract. A workaround is labelled as one. A slash command is a user action, not a tool a skill can call.
+Codex column: `none` means no model-callable tool with the same contract. A workaround is labelled as one. A slash command is a user action, not a tool a skill can call; slash commands, composer syntax and CLI flags are in `cli-surface.md`.
+
+A session's actual tool set is assembled from core tools, MCP tools, extension tools, client-provided dynamic tools and hosted tools, so it depends on the model catalog, config and connected servers. Source: `codex-rs/core/src/tools/spec_plan.rs:202-235`.
 
 ### Files
 
@@ -97,6 +99,33 @@ Codex column: `none` means no model-callable tool with the same contract. A work
 ### Tool names in the repo that match no row above
 
 `web_search`, `web_fetch` (`.claude/skills/dev-research/SKILL.md:17`, `:34`) and `ask_user_input` (`.claude/skills/dev-research/SKILL.md:24`).
+
+## Codex tools with no row above
+
+Model-callable Codex tools the table above does not cover. Claude equivalent: `none` until checked.
+
+Recurring conditions:
+
+- Goals: `features.goals` defaults to `true` (`codex-rs/features/src/lib.rs:2531-2539`); not available to review subagents; needs persistent thread state (`codex-rs/ext/goal/src/extension.rs:112-117`, `:575-595`).
+- MCP resources: registered when the session has MCP servers or runs Code Mode Only (`codex-rs/core/src/tools/spec_plan.rs:1483-1499`).
+- Subagent lifecycle: the multi-agent version decides which tools exist (`codex-rs/core/src/tools/spec_plan.rs:1787`, `:1886-1899`, `:1945-1949`).
+
+| Codex tool | Status | What it does | Source | Conditions | Claude equivalent |
+|---|---|---|---|---|---|
+| `wait({cell_id, yield_time_ms?, max_tokens?, terminate?})` | verified | Collects more output from a yielded Code Mode cell, or stops it | "True stops the running exec cell; false or omitted waits for output." (`codex-rs/core/src/tools/code_mode/wait_spec.rs:30`) | Code Mode or Code Mode Only (`codex-rs/core/src/tools/spec_plan.rs:1185-1188`, `:1279-1283`) | none |
+| `goals.get_goal({})` | verified | Reads the thread's goal, status and usage | "Get the current goal for this thread" (`codex-rs/tools/src/goal_spec.rs:28`) | Goals | none |
+| `goals.create_goal({objective, token_budget?})` | verified | Creates an active goal | "Create a goal only when explicitly requested by the user or system/developer instructions" (`codex-rs/tools/src/goal_spec.rs:58`) | Goals; fails while a goal is unfinished (`:59`) | none |
+| `goals.update_goal({status})` | verified | Marks the goal `complete`, `blocked` or `paused` | "Update the existing goal." (`codex-rs/tools/src/goal_spec.rs:76`, `:86`) | Goals; `paused` only on user request (`:87`) | none |
+| `multi_agent_v1.close_agent({target})` | verified | Closes a V1 agent and its open descendants | "Completed agents remain open and count toward the concurrency limit until closed." (`codex-rs/core/src/tools/handlers/multi_agents_spec.rs:368`) | V1 | none |
+| `multi_agent_v1.resume_agent({id})` | verified | Reopens a closed V1 agent | "Resume a previously closed agent by id so it can receive send_input and wait_agent calls." (`multi_agents_spec.rs:298`) | V1 | none |
+| `interrupt_agent({target})` | verified | Interrupts an agent's turn; the agent stays available | "The agent remains available for messages and follow-up tasks." (`multi_agents_spec.rs:410`) | V2 | none |
+| `stop_agent({target})` | verified | Stops a worker's turn and frees its slot | "Stop a worker's current turn and release its slot. A message resumes the worker." (`multi_agents_spec.rs:392`) | V3 | none |
+| `list_mcp_resources({server?, cursor?})` | verified | Lists resources exposed by MCP servers | "Lists resources provided by MCP servers." (`codex-rs/core/src/tools/handlers/mcp_resource_spec.rs:30`) | MCP resources | none |
+| `list_mcp_resource_templates({server?, cursor?})` | verified | Lists parameterised MCP resource templates | "Lists resource templates provided by MCP servers." (`mcp_resource_spec.rs:62`) | MCP resources | none |
+| `read_mcp_resource({server, uri})` | verified | Reads one MCP resource by URI | "Read a specific resource from an MCP server given the server name and resource URI." (`mcp_resource_spec.rs:95`) | MCP resources | none |
+| `skills.list({authority, cursor?})` | verified | Lists skills and the package handles `skills.read` takes | "Pass the package to skills.read, and pass next_cursor back as cursor to continue." (`codex-rs/ext/skills/src/tools/list.rs:78`) | Skill-tool catalog exposed (`codex-rs/ext/skills/src/preparation.rs:59-61`) | none |
+| `codex_tui.list_worktrees({cursor?})` | verified | Lists the task's active or archived worktrees | "List a page of active or archived worktree attachments for this task." (`codex-rs/tui/src/managed_worktree_tool_specs.rs:13`) | Local TUI with the managed-worktree service (`codex-rs/tui/src/dynamic_tools_mcp.rs:235-237`) | none |
+| `image_gen.imagegen` | verified | Generates or edits images | "enables image generation from descriptions and editing of existing images" (`codex-rs/ext/image-generation/imagegen_description.md:1`) | `features.image_generation` defaults to `true`; needs an image-capable model and provider; not on a Free account (`codex-rs/features/src/lib.rs:2260-2263`; `codex-rs/core/src/tools/spec_plan.rs:1001-1035`) | none |
 
 ## File edits (Claude: Edit, Write)
 
