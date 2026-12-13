@@ -19,7 +19,10 @@
 	"customizations": {
 		"vscode": {
 			// <placeholder> stack extensions, e.g. "ms-dotnettools.csdevkit"
-			"extensions": []
+			// TEMPORARY: "openai.chatgpt" (Codex extension) is here only to check whether
+			// it shows Codex edits as VS Code diffs. Remove it if the check fails.
+			// See docs/plans/codex-repo-setup.md, section 3.
+			"extensions": ["openai.chatgpt"]
 		}
 	},
 
