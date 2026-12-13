@@ -135,6 +135,8 @@ Path aliases.>
 
 - No AI-clichéd wording, anywhere - write like a person would.
 
+- Answer a yes/no question with "Yes" or "No" first, then the reason. Never "Partly" or any in-between opener; if the answer splits, say which part is yes and which is no.
+
 - Never write or edit outside `/workspaces/<root>` (scratchpad excepted).
 
 - Before offering or using any tool, interpreter or library, quote its line from `<container-tools-doc>`. Not listed: say "not available in this container" and stop. Never offer to install it or work around it.
