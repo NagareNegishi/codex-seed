@@ -14,8 +14,8 @@ docs and get user sign-off before writing.
 
 **Attribution**: never add Codex or OpenAI as author, co-author
 (`Co-Authored-By`), or contributor in anything that goes to git - commits,
-merges, tags, PRs. Not yet enforced by a hook (add one if Codex supports it -
-TBD); policy: `docs/permissions/v3-no-coauthor.md`.
+merges, tags, PRs. Enforced by a PreToolUse hook (`.codex/hooks.json`,
+`.codex/hooks/coauthor-guard.sh`); policy: `docs/permissions/v3-no-coauthor.md`.
 
 **Session notes and memory**: Codex equivalent of `docs/notes.md` and the
 `memory/` store not yet decided - TBD; see `docs/plans/codex-repo-setup.md`,

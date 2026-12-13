@@ -51,15 +51,17 @@ What has to be verified, against which sources, before anything is handed to the
     | `.devcontainer/`: Claude Code feature, `claude-onboarding` | Codex install (archive `.devcontainer/devcontainer.json` line 58: `npm install -g @openai/codex`), any first-run step to skip |
     | Firewall allowlist (`api.anthropic.com`) | Domains Codex needs (archive `.devcontainer/project-firewall.sh` lines 80-82: `api.openai.com`, `auth.openai.com`, `chatgpt.com`, unsourced) |
     | `claude-credentials` volume, `CLAUDE_CONFIG_DIR`, `docs/reference/Claude Code — WSL credential extraction.md` | Where Codex stores its login, persisting it in a volume, login in a container with no browser |
+    | `settings.json` `attribution`, `coauthor-guard.sh`, CLAUDE.md Attribution rule | Whether Codex adds co-author attribution, and the setting or hook that stops it, wired in |
+    | `settings.json` permissions, `docs/permissions/` presets, `.claude/hooks/` (PreToolUse guards) | `config.toml` sandbox mode, approval policy and permission profiles, `.codex/rules`, and hooks, wired in so Codex starts with them |
 
   - Codex verifies in the new repo:
 
     | Claude piece (this repo) | Codex equivalent to verify and research |
     |---|---|
     | `CLAUDE.md`, `docs/notes-system.md` (what auto-loads) | How `AGENTS.md` loads, and what else Codex loads at session start |
-    | `settings.json` permissions, `docs/permissions/` presets | `config.toml` permission profiles and approval policy, `.codex/rules` |
-    | `settings.json` `attribution`, `coauthor-guard.sh`, CLAUDE.md Attribution rule | Whether Codex adds co-author attribution, and a setting or hook to stop it |
-    | `.claude/hooks/` (PreToolUse guards, SubagentStop) | Whether Codex supports hooks, and which events |
+    | `settings.json` permissions, `docs/permissions/` presets | Check that the sandbox mode, approval policy, permission profiles and `.codex/rules` Claude wired in work as intended |
+    | `settings.json` `attribution`, `coauthor-guard.sh`, CLAUDE.md Attribution rule | Check that the attribution setting or hook Claude wired in stops co-author attribution |
+    | `.claude/hooks/` (PreToolUse guards, SubagentStop) | Check that the hooks Claude wired in fire as intended; whether Codex has a SubagentStop equivalent |
     | `.claude/skills/` | Codex skills (`AGENTS.md` line 8: `.agents/skills/`) and their format |
     | `.claude/agents/`, `build-orchestration` | Whether Codex has subagents |
     | `.claude/rules/` (path-scoped rules) | Path-scoped instructions in Codex |
@@ -77,6 +79,7 @@ What has to be verified, against which sources, before anything is handed to the
   - Skills are copied to `.agents/skills/` before handover; `.claude/skills/` stays until Claude's setup is removed. (User, 2026-12-12)
   - `.devcontainer/codex-config.sh` writes `features.omit_skill_descriptions = false`, so skills match on their descriptions as well as their names. Source: `codex-repo-setup/research/skills.md`, Triggering. (User, 2026-12-12)
   - Codex verifies what it can check itself, in the new repo. Claude verifies only what Codex needs to start: install, firewall domains, login. (User, 2026-12-12)
+  - Attribution, permissions and sandbox, and hooks move to Claude's side: Claude researches and wires them in before handover, because they must hold from Codex's first command. Codex then checks in the new repo that they work as intended. (User, 2026-12-13)
   - Codex facts are verified through the browser relay. No official docs host can be allowlisted as docs-only. Source: `codex-repo-setup/research/docs-hosts.md`. (User, 2026-12-12)
   - Install method: npm (`npm install -g @openai/codex`). It contacts only `registry.npmjs.org`, which is already allowlisted. Source: `codex-repo-setup/research/install.md`. (User, 2026-12-12)
   - First run: `postCreateCommand` writes `~/.codex/config.toml` with `[projects."<repo root>"]` `trust_level = "trusted"` and `check_for_update_on_startup = false`. Updates come from rebuilding the container. Source: `codex-repo-setup/research/install.md`, First run. (User, 2026-12-12)
@@ -88,6 +91,8 @@ What has to be verified, against which sources, before anything is handed to the
     - Changes made for it, each marked TEMPORARY in the file: `.devcontainer/devcontainer.json`, `"openai.chatgpt"` in `customizations.vscode.extensions`; `.devcontainer/project-firewall.sh`, domains `marketplace.visualstudio.com`, `vscode.blob.core.windows.net`, `update.code.visualstudio.com`. The firewall needs them because VS Code connects only after the firewall is up (`devcontainer.json`, `"waitFor": "postStartCommand"`); the domain set comes from `examples/stack/node-vite/project-firewall.sh` lines 70-78 ("for VS Code extension marketplace access").
     - Check, after a container rebuild: have the extension's Codex edit a file and see whether VS Code opens the change as a before/after diff.
     - Check fails: remove both changes above, rebuild the container, and record the result here. Check passes: the user decides whether the extension stays, and the `AGENTS.md` rule "Every file change shows in VS Code as a before/after diff" gets its mechanism.
+  - Attribution: Codex adds a `Co-authored-by: Codex <noreply@openai.com>` trailer and a PR-body "Generated with [Codex]" line through prompt instructions, switched by the server-side `commit_attribution_enabled`; no local config key exists. `.codex/hooks/coauthor-guard.sh`, run by `.codex/hooks.json` on `PreToolUse` for `Bash` and `apply_patch`, denies attribution text (Codex and Claude), identity overrides and file-fed commit messages; for patches it checks added lines only. Tests: `bash .codex/hooks/coauthor-guard.test.sh`, run through the `hooks.json` command. `AGENTS.md` Attribution points to the hook. Source: `codex-repo-setup/research/attribution.md`. (User, 2026-12-13)
+    - The guard fails closed: `hooks.json` sets `"onFailure": "block"`, and the script exits `1` when `jq` is missing, so a crash, a timeout or a missing `jq` denies the call instead of letting it run unchecked. The Claude guard fails open because a commit still hits the `Bash(git commit *)` ask rule (`.claude/hooks/coauthor-guard.sh:11-13`, `.claude/settings.json:33-35`); Codex has no such rule. Recovery from a broken guard: fix the script, or disable the hook in `/hooks` (`codex-repo-setup/research/cli-surface.md`). Source: `codex-repo-setup/research/attribution.md`, Hooks (`onFailure`). (User, 2026-12-13)
   - Volume ownership: the Dockerfile creates `/home/vscode/.codex` owned by `vscode`, so a new empty `codex-credentials` volume takes that owner. Without it the volume root is `root:root`. Source: `codex-repo-setup/research/volume-ownership.md`. (User, 2026-12-12)
 - Open questions:
   - OPEN PROBLEM, needs its own fix: the three VS Code marketplace domains added to `.devcontainer/project-firewall.sh` for the temporary `openai.chatgpt` install let ANY extension be installed or updated in the container, not only `openai.chatgpt`. The firewall allows IPs per domain, not per extension (`.devcontainer/project-firewall.sh`, domain loop and `allowed-domains` rule). Gone if the check fails and the domains are removed. If the extension stays, this must be fixed before handover. (User, 2026-12-13)
@@ -97,7 +102,7 @@ What has to be verified, against which sources, before anything is handed to the
 When in the new repo's setup Claude stops working on it and Codex takes over, and what must be in place at that point.
 
 - Facts:
-  - Codex can start once Claude has verified its install, firewall domains, and login. Source: section 3, Decisions (2026-12-12).
+  - Codex can start once Claude has verified its install, firewall domains and login, and wired in attribution, permissions and sandbox, and hooks. Source: section 3, Decisions (2026-12-12, 2026-12-13).
   - Without its sandbox, Codex can read and write everything in the container, including `.claude/` and credentials. The archive devcontainer mounts the `claude-credentials` volume at `/home/vscode/.claude`. Source: `docs/reference/codex.md` lines 13-15; archive `.devcontainer/devcontainer.json` line 35.
 - Decisions:
   - Claude removes its setup from the new repo before handover: the Claude Code feature, `claude-credentials` mount, `CLAUDE_CONFIG_DIR`, `claude-onboarding`, and `api.anthropic.com` in the firewall (section 2, Facts). This is Claude's last task. Codex takes over after it. (User, 2026-12-12)
@@ -123,3 +128,4 @@ When in the new repo's setup Claude stops working on it and Codex takes over, an
 | `codex-repo-setup/research/cli-surface.md` | 2026-12-13 | 3 |
 | `codex-repo-setup/research/ide-diff.md` | 2026-12-13 | 3 |
 | `codex-repo-setup/research/ide-extension.md` | 2026-12-13 | 3 |
+| `codex-repo-setup/research/attribution.md` | 2026-12-13 | 3 |
