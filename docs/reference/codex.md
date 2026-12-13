@@ -28,8 +28,11 @@ How the Codex CLI is set up in this dev container. Decisions and dates:
 
 - Codex constrains commands with its own sandbox. On Linux that is `bwrap` plus
   `seccomp`, and filesystem-restricted execution requires `bwrap`.
-- The sandbox needs namespace, setuid `bwrap` and `seccomp` operations from the
-  container. Allowing them here loosens the container the Claude setup runs in.
+- The sandbox needs unprivileged user and mount namespaces plus `seccomp`; the
+  bundled `bwrap` is not setuid. Docker's default seccomp profile blocks its
+  `clone`, `mount` and `pivot_root` calls, so it does not start in this container
+  as configured. Allowing them loosens the whole container. Source:
+  `docs/plans/codex-repo-setup/research/sandbox.md`.
 - Without its sandbox (`--sandbox danger-full-access`), Codex can read and write
   everything in the container, including `.claude/` and credentials. Claude's
   permissions and hooks do not bind it.

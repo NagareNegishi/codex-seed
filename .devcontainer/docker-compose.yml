@@ -18,6 +18,12 @@ services:
       # Grants permission to use raw network sockets
       - NET_RAW
 
+    # Docker's default seccomp profile plus only the calls Codex's sandbox (bwrap)
+    # needs to start; without it every sandboxed Codex command fails.
+    # Path is relative to this file. Source: docs/plans/codex-repo-setup/research/sandbox.md
+    security_opt:
+      - "seccomp=./seccomp-codex.json"
+
     # Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
     # user: root
 
