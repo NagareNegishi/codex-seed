@@ -150,8 +150,9 @@ Path aliases.>
   3. Raise it only if it survives both steps, citing the doc and code lines that support it.
   One doc or code file read alone is never grounds to raise anything.
 
-- Every file change goes through a route the user reviews and accepts. Never
-  change a file through shell commands (`sed -i`, `awk`, `perl -i`, `tee`,
+- Every file change shows in VS Code as a before/after diff the user can
+  review. This is about seeing the change in the IDE, not an approval prompt.
+  Never change a file through shell commands (`sed -i`, `awk`, `perl -i`, `tee`,
   `>` / `>>` redirects, `git checkout`/`git restore` on a file, or any script
   that writes). Codex mechanism for this not yet verified - TBD.
 

@@ -130,7 +130,7 @@ Recurring conditions:
 ## File edits (Claude: Edit, Write)
 
 - `apply_patch` creates, updates and deletes files ("The `apply_patch` tool can be used to edit files."; grammar `*** Add File:`, `*** Update File:`, `*** Delete File:`). Sources: `codex-rs/core/src/tools/handlers/apply_patch_spec.rs:18-20`; `codex-rs/core/assets/tools/apply_patch.lark:1-8`.
-- Review before writing depends on the approval policy. No setting forces a review of every change. With `workspace-write` and `on-request`, patches to writable workspace paths apply without a prompt (`Ok(SafetyCheck::AutoApprove)`). Source: `codex-rs/core/src/safety.rs:79-124`.
+- Whether Codex shows an approval prompt before writing depends on the approval policy. No setting forces a prompt for every change. This prompt isn't the same as the repo's rule that every change shows in VS Code as a before/after diff (`AGENTS.md`, Non-negotiable rules). With `workspace-write` and `on-request`, patches to writable workspace paths apply without a prompt (`Ok(SafetyCheck::AutoApprove)`). Source: `codex-rs/core/src/safety.rs:79-124`.
 - Prompt text: "Would you like to make the following edits?", choices "Yes, proceed" or decline. Source: `codex-rs/tui/src/bottom_pane/approval_overlay.rs:321-324,1068-1084`.
 - Prompt before every patch: project `trust_level = "untrusted"` in `~/.codex/config.toml` with no explicit `approval_policy` gives `AskForApproval::UnlessTrusted`, and the patch check returns `SafetyCheck::AskUser`. `approval_policy = "untrusted"` is retired. Sources: `codex-rs/core/src/config/mod.rs:4227-4253`; `codex-rs/core/src/safety.rs:79-87`; https://learn.chatgpt.com/docs/agent-approvals-security.md#migrate-from-the-retired-untrusted-approval-policy.
 

@@ -29,7 +29,7 @@ Files, info, and instructions handed to the new repo (config, `AGENTS.md`, devco
 
 - Facts:
   - `.codex/config.toml` and `.codex/rules/default.rules` are fully commented out, headed "DISABLED: Codex is not part of this project." Source: both files, lines 1-6.
-  - `AGENTS.md` (repo root) is a template skeleton with `<placeholder>`s and TBDs: skill authoring guide, attribution hook, session notes and memory, code-commenting, code-discipline, frontend-design, git-commit and read-skill equivalents, and the reviewed-edit mechanism. Source: `AGENTS.md` lines 1-2, 8-22, 117-125, 142-143, 153-156.
+  - `AGENTS.md` (repo root) is a template skeleton with `<placeholder>`s and TBDs: skill authoring guide, attribution hook, session notes and memory, code-commenting, code-discipline, frontend-design, git-commit and read-skill equivalents, and the mechanism that shows each file change as a before/after diff in VS Code. Source: `AGENTS.md` lines 1-2, 8-22, 117-125, 142-143, 153-157.
   - `AGENTS.md` forbids `/import`, so Claude and Codex setups stay separate. Source: `AGENTS.md` lines 160-163.
   - `.devcontainer/devcontainer.json` still carries the Claude setup: the Claude Code feature, the `claude-credentials` volume, `CLAUDE_CONFIG_DIR`, and `claude-onboarding`. It adds `codex-install`. Source: lines 14, 35, 44, 55, 58.
   - `.devcontainer/devcontainer.json` references `docker-compose.yml`, which is not in the archive. Source: line 6; archive README table.
