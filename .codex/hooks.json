@@ -35,6 +35,16 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/bash \"$(git rev-parse --show-toplevel)/.codex/hooks/patch-root-jail.sh\"",
+            "onFailure": "block"
+          }
+        ]
       }
     ]
   }

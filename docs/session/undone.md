@@ -12,7 +12,6 @@ Claude-side work that is not done yet. The baton always points here.
 
 ### Before the rebuild
 
-- Codex versions of Claude's git, `gh` and `.env` rules (`.claude/settings.json`) and the hooks `fetch-guard`, `gh-guard`, `env-file-guard`, `probe-guard` and `repo-root-jail`. Source: plan, section 3, permissions row.
 - Skills-port groups 5 and 6. Source: `docs/plans/codex-repo-setup/skills-port.md`.
 
 ### After the rebuild (one rebuild covers both checks)

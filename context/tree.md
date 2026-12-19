@@ -265,12 +265,16 @@ build-orchestration/
 │   ├── env-file-guard.test.sh  guards that the hook, run through its hooks.json wiring, denies secret files and allows templates and prose mentions
 │   ├── gh-guard.sh             PreToolUse Bash guard: GitHub CLI allowlist of ten pairs plus a bare issue list; fails closed
 │   ├── gh-guard.test.sh        guards that the hook, run through its hooks.json wiring, denies unlisted gh calls per chained command
-│   ├── git-guard.sh            PreToolUse Bash guard that denies branch, history, remote and bulk-add git commands, allowing only git fetch origin main; fails closed
-│   ├── git-guard.test.sh       guards that the hook, run through its hooks.json wiring, denies each listed git form per chained command
+│   ├── git-guard.sh            PreToolUse Bash guard that denies branch, history, remote and bulk-add git commands (only git fetch origin main may fetch) and any git commit the commit prompt rule cannot see; fails closed
+│   ├── git-guard.test.sh       guards that the hook, run through its hooks.json wiring, denies each listed git form and hidden commit shape per chained command
+│   ├── patch-root-jail.sh      PreToolUse apply_patch guard that denies any patch path resolving outside the repo root; fails closed
+│   ├── patch-root-jail.test.sh guards that the hook, run through its hooks.json wiring, denies outside paths, moves and unreadable patches
 │   ├── shell-write-guard.sh       PreToolUse Bash guard that denies shell file writes (in-place edits, tee, redirects, git restore/checkout on a file) so edits go through apply_patch; fails closed
 │   └── shell-write-guard.test.sh  guards that the hook, run through its hooks.json wiring, denies shell writes and allows reads and harmless redirects
+├── rules/
+│   └── default.rules           command rules: every git commit prompts the user
 ├── config.toml                 project settings: pins the sandbox profile, approval policy and reviewer
-└── hooks.json                  wires coauthor-guard.sh and env-file-guard.sh (Bash, apply_patch) and shell-write-guard.sh, git-guard.sh and gh-guard.sh (Bash) to PreToolUse, blocking on hook failure
+└── hooks.json                  wires coauthor-guard.sh and env-file-guard.sh (Bash, apply_patch), shell-write-guard.sh, git-guard.sh and gh-guard.sh (Bash) and patch-root-jail.sh (apply_patch) to PreToolUse, blocking on hook failure
 ```
 
 ## context/
