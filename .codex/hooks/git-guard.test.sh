@@ -36,6 +36,22 @@ DENY {"tool_name":"Bash","tool_input":{"command":"git add -A"}}
 DENY {"tool_name":"Bash","tool_input":{"command":"git add src --all"}}
 DENY {"tool_name":"Bash","tool_input":{"command":"git add -fv secret.txt"}}
 DENY {"tool_name":"Bash","tool_input":{"command":"git add --update"}}
+DENY {"tool_name":"Bash","tool_input":{"command":"git -C . commit -m x"}}
+DENY {"tool_name":"Bash","tool_input":{"command":"bash -lc \"git commit -m x\""}}
+DENY {"tool_name":"Bash","tool_input":{"command":"FOO=1 git commit -m x"}}
+DENY {"tool_name":"Bash","tool_input":{"command":"env git commit -m x"}}
+DENY {"tool_name":"Bash","tool_input":{"command":"git commit -m \"$MSG\""}}
+DENY {"tool_name":"Bash","tool_input":{"command":"git commit -m x > /dev/null"}}
+DENY {"tool_name":"Bash","tool_input":{"command":"git commit -m fix#1"}}
+DENY {"tool_name":"Bash","tool_input":{"command":"git commit -m x & sleep 1"}}
+DENY {"tool_name":"Bash","tool_input":{"command":"git status\ngit commit -m x"}}
+DENY {"tool_name":"Bash","tool_input":{"command":"git commit -m \"unclosed"}}
+ALLOW {"tool_name":"Bash","tool_input":{"command":"git commit -m \"fix: don't break * in 'quotes'\""}}
+ALLOW {"tool_name":"Bash","tool_input":{"command":"git add a.txt && git commit -m \"feat: x (y) #1\" -m 'Refs #12'"}}
+ALLOW {"tool_name":"Bash","tool_input":{"command":"cd sub; /usr/bin/git commit -m x"}}
+ALLOW {"tool_name":"Bash","tool_input":{"command":"git commit -m \"line1\nline2\""}}
+ALLOW {"tool_name":"Bash","tool_input":{"command":"echo 'git commit -m x' | wc -c"}}
+ALLOW {"tool_name":"Bash","tool_input":{"command":"git log --grep=x > /dev/null"}}
 ALLOW {"tool_name":"Bash","tool_input":{"command":"git fetch origin main"}}
 ALLOW {"tool_name":"Bash","tool_input":{"command":"git fetch origin main && git log origin/main -1"}}
 ALLOW {"tool_name":"Bash","tool_input":{"command":"git add src/a.ts docs/b.md"}}

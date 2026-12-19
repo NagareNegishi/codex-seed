@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Codex PreToolUse hook (matcher: Bash): git guard.
-# Denies git commands that change branches, history, remotes or the index in bulk.
+# Denies git commands that change branches, history, remotes or the index in bulk,
+# and any git commit the commit prompt rule in .codex/rules/default.rules cannot see.
 # Port of the git deny rules in .claude/settings.json and of .claude/hooks/fetch-guard.sh.
 #
 # Fails closed: hooks.json sets onFailure "block", and a missing jq exits 1.
@@ -35,6 +36,73 @@ judge_segment() {
   fi
 }
 
+# Sets unquoted to the command with every quoted character replaced by q, keeping the
+# $ and backticks a double-quoted string still expands, and quoted to the quoted text.
+# An unclosed quote leaves a trailing ' or " in unquoted.
+split_quotes() {
+  local s=$1 q="" c i
+  unquoted="" quoted=""
+  for ((i = 0; i < ${#s}; i++)); do
+    c=${s:i:1}
+    if [ "$q" = "'" ]; then
+      if [ "$c" = "'" ]; then q=""; else unquoted+=q; quoted+=$c; fi
+    elif [ "$q" = '"' ]; then
+      if [ "$c" = '"' ]; then
+        q=""
+      elif [ "$c" = '$' ] || [ "$c" = '`' ]; then
+        unquoted+=$c
+      else
+        [ "$c" = '\' ] && i=$((i + 1)) && c=${s:i:1}
+        unquoted+=q
+        quoted+=$c
+      fi
+    elif [ "$c" = "'" ] || [ "$c" = '"' ]; then
+      q=$c
+      quoted+=' '
+    else
+      unquoted+=$c
+    fi
+  done
+  unquoted+=$q
+}
+
+# Prints why a git commit in the command would escape the commit prompt rule in
+# .codex/rules/default.rules, or nothing. That rule matches only commands that start
+# with git commit, in a script Codex can split into plain commands.
+# Research: docs/plans/codex-repo-setup/research/rules-and-patch-paths.md.
+judge_commit() {
+  local unquoted quoted seg
+  split_quotes "$1"
+  if ! printf '%s' "$unquoted" | grep -qE "${git}commit([[:space:]]|$)"; then
+    if printf '%s' "$quoted" | grep -qE "${git}commit([[:space:]]|$)" \
+      && printf '%s' "$unquoted" | grep -qE '(^|[^[:alnum:]_-])(bash|sh|zsh|dash|ksh|eval)([[:space:]]|$)'; then
+      echo "a git commit inside a nested shell"
+    fi
+    return
+  fi
+  # Codex leaves a script unsplit when it holds any of these outside single quotes.
+  # An unquoted line break also counts, since only quoted ones were seen to split.
+  if printf '%s' "$unquoted" | grep -qE "[\$\`<>(){}*?~^#'\"\\\\]|\[|\]|(^|[^&])&([^&]|$)" \
+    || [ "$(printf '%s' "$unquoted" | wc -l)" -gt 0 ]; then
+    echo "a git commit in a script Codex cannot split into plain commands"
+    return
+  fi
+  while IFS= read -r seg; do
+    seg=$(printf '%s' "$seg" | sed -E 's/^[[:space:]]+//')
+    if printf '%s' "$seg" | grep -qE '^[[:alpha:]_][[:alnum:]_]*='; then
+      echo "a git commit in a script that sets a variable before a command"
+      return
+    fi
+    if printf '%s' "$seg" | grep -qE "${git}commit([[:space:]]|$)" \
+      && ! printf '%s' "$seg" | grep -qE '^([^[:space:]]*/)?git[[:space:]]+commit([[:space:]]|$)'; then
+      echo "a git commit that does not start its command, or has options before commit"
+      return
+    fi
+  done <<EOF
+$(printf '%s' "$unquoted" | sed -E 's/(&&|\|\||;|\|)/\n/g')
+EOF
+}
+
 input=$(jq -r '.tool_input.command // ""')
 
 # Join backslash-newline continuations, as the shell does before running it.
@@ -52,6 +120,8 @@ done <<EOF
 $segments
 EOF
 
+[ -z "$reason" ] && reason=$(judge_commit "$cmd")
+
 if [ -n "$reason" ]; then
-  jq -n --arg r "$reason" --arg a "$allowed_fetch" '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:("Git policy: branch, history, remote and bulk-index commands are blocked; the only fetch allowed is the exact `" + $a + "`. Blocked: " + $r + ". Stage files by name with git add <path>. If the words are message or file text rather than a command, reword them. For anything else, ask the user.")}}'
+  jq -n --arg r "$reason" --arg a "$allowed_fetch" '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:("Git policy: branch, history, remote and bulk-index commands are blocked; the only fetch allowed is the exact `" + $a + "`. Blocked: " + $r + ". Stage files by name with git add <path>. Commit with a plain git commit -m \"...\" at the start of its command, so the commit prompt applies. If the words are message or file text rather than a command, reword them. For anything else, ask the user.")}}'
 fi

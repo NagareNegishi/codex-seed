@@ -1,0 +1,13 @@
+# Codex command rules. Trusted projects only.
+# Every git commit asks the user first. The rule sees only a command that starts with
+# git commit in a script Codex can split; .codex/hooks/git-guard.sh blocks every other
+# commit shape. Research: docs/plans/codex-repo-setup/research/rules-and-patch-paths.md.
+# Check: codex execpolicy check --rules .codex/rules/default.rules -- git commit -m x
+
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "Every commit is reviewed by the user before it runs.",
+    match = ["git commit -m x", "git commit --amend"],
+    not_match = ["git status", "git log --oneline"],
+)
