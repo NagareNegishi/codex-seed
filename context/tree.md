@@ -60,7 +60,7 @@ files changed.
 | `context/` | done | the 5 skeleton docs marked unfilled; `tree.md` is this file |
 | `.devcontainer/` | done | all 6 files |
 | `docs/` | done | all files mapped; most entries read in part, not line by line - re-verify before relying on specifics |
-| `examples/` | done | all files across `stack/` (6 stacks) and `cicd/` (3 pipelines + dependabot baseline), leaning on each folder's own README |
+| `examples/` | done | all files across `stack/` (7 container stacks in `docker-desktop/`, the same stacks once in `wsl/`, plus `browser-extension/`) and `cicd/` (3 pipelines + dependabot baseline), leaning on each folder's own README |
 | `.github/` | done | the 1 tracked file |
 | `reusables/` | done | all files; spot-checked against description, not every file individually re-read this pass |
 | `scripts/` | done | both files |
@@ -408,56 +408,61 @@ examples/
     │   ├── package.json     tsc --noEmit for typechecking, esbuild for the build, vitest for tests; build/build:store/build:prod-local/build:firefox/watch scripts
     │   ├── README.md        states up front this is not a dev-container stack, lists the placeholder tokens and where each appears
     │   └── tsconfig.json    @types/chrome, noEmit true since esbuild transpiles, erasableSyntaxOnly for the TS 7 compiler
-    ├── cpp/
-    │   ├── devcontainer.json       fragments to copy: node feature (the Codex npm install needs it on this base image), cpptools-extension-pack; no forwardPorts since the GUI runs on the host
-    │   ├── docker-compose.yml      single app service, no database; a commented stub marks where a second Node sync-server service would go
-    │   ├── Dockerfile              JUCE example base image plus ninja, clang-tools, and JUCE 8.0.12 built and installed at image build time
-    │   ├── project-firewall.sh     stack domain block: npm registry, OSV, VS Code marketplace; no C++-specific domains, since JUCE is fetched before the firewall exists
-    │   └── README.md               how to merge this C++/JUCE example's dev-container pieces into the seed placeholders, and which values stay project-specific
-    ├── dotnet/
-    │   ├── .env.example            root-level secrets template (registry API keys) from the source app; keep the pattern, replace the keys
-    │   ├── devcontainer.json       fragments to copy: forwardPorts for Kestrel HTTPS/HTTP, csdevkit and rest-client extensions; commented postCreateCommand still shows an older app's restore path
-    │   ├── docker-compose.yml      single app service; optional env_file pulls the root .env into the container
-    │   ├── Dockerfile              dotnet base image plus firewall tools and dotnet global tools on PATH; no db client, this stack has no database
-    │   ├── project-firewall.sh     stack domain block: NuGet, dotnetcli, VS Code marketplace, plus two app-specific registry APIs as an example of whitelisting your own external calls
-    │   └── README.md               how to merge this .NET-only example's dev-container pieces into the seed placeholders, and which values stay project-specific
-    ├── dotnet-postgres/
-    │   ├── reference/
-    │   │   ├── ASP.NET Core backend.md  notes on enum validation with JsonStringEnumConverter, why AllowedHosts matters, where security headers live, and an xUnit concept map
-    │   │   └── ASP.NET Identity.md      explainer on how ASP.NET Core Identity and JWT bearer fit together, what to build versus get free, why to skip MapIdentityApi, packages needed and reading links
-    │   ├── .env.example            POSTGRES_* vars; copy to .devcontainer/.env and fill
-    │   ├── devcontainer.json       fragments to copy: forwardPorts for backend/frontend/postgres, aspnet-https mount, Kestrel remoteEnv, postCreateCommand restore/install, csdevkit extension; frontend-node-modules mount left commented out as an opt-in Windows perf fix
-    │   ├── docker-compose.yml      db (Postgres) service plus postgres-data and aspnet-https volumes alongside app
-    │   ├── Dockerfile              dotnet base image plus postgresql-client, with dotnet-ef installed as the vscode user
-    │   ├── project-firewall.sh     stack domain block: NuGet, VS Code marketplace, dotnetcli, shadcn
-    │   └── README.md               how to merge this .NET + PostgreSQL example's dev-container pieces into the seed placeholders, which values stay project-specific, and the optional frontend-node-modules mount
-    ├── node-supabase/
-    │   ├── devcontainer.json       whole seed-shaped file: docker-in-docker feature, labelled ports with requireLocalPort, one node_modules volume per package, Supabase CLI and node-modules postCreateCommand steps
-    │   ├── docker-compose.yml      single app service that mounts only this project, not all of /workspaces
-    │   ├── project-firewall.sh     Docker-in-Docker variant of the seed firewall: leaves Docker's chains alone, filters forwarded traffic through DOCKER-USER, adds GitHub packages ranges, ghcr.io and Supabase domains
-    │   ├── README.md               how to merge this Docker-in-Docker example into the seed placeholders, and which placeholders to replace
-    │   └── setup-node-modules.sh   run from postCreateCommand: chowns the root-owned node_modules volumes, then npm ci where a volume is empty
-    ├── node-vite/
-    │   ├── devcontainer.json       fragments to copy: node feature, forwardPorts for the Vite dev server, npm install postCreateCommand, eslint/prettier/tailwindcss/vitest extensions
-    │   ├── docker-compose.yml      single app service, no database; optional env_file for local secrets
-    │   ├── Dockerfile              base:ubuntu-22.04 plus firewall tools only; Node comes from the devcontainer feature, not the image
-    │   ├── project-firewall.sh     stack domain block: npm registry, VS Code marketplace, shadcn/ui
-    │   └── README.md               how to merge this Node + Vite example's dev-container pieces into the seed placeholders, and which values stay project-specific
-    ├── python-postgres/
-    │   ├── .env.example            POSTGRES_* vars only; DATABASE_URL is built from them at shell start, no separate connection-string key
-    │   ├── devcontainer.json       fragments to copy: forwardPorts for uvicorn/Vite/postgres, frontend-node-modules mount, postCreateCommand with a pyproject.toml existence guard, shell-env building an asyncpg DATABASE_URL
-    │   ├── docker-compose.yml      db (Postgres) service plus postgres-data volume; Compose project name pinned to a `<project>` placeholder
-    │   ├── Dockerfile              Python base image plus postgresql-client and firewall tools; uv installed by copying the pinned binary out of Astral's own image
-    │   ├── project-firewall.sh     stack domain block: PyPI, npm registry, shadcn, VS Code marketplace, plus api.osv.dev for the owasp-* skills
-    │   └── README.md               how to merge this FastAPI + PostgreSQL example's dev-container pieces into the seed placeholders, which values stay project-specific, and the backend dependency set for reference
-    ├── static-site/
-    │   ├── devcontainer.json       whole file for a python3 http.server site: forwarded port with label, firewall on start
-    │   ├── docker-compose.yml      single app service, no database
-    │   ├── Dockerfile              seed debian base image plus firewall tools and python3
-    │   ├── project-firewall.sh     the seed firewall without the Docker-in-Docker parts; allows DNS, GitHub, Anthropic and npm
-    │   └── README.md               how to merge this static-site example into the seed placeholders, and which placeholders to replace
-    └── README.md    how each stack folder maps onto the seed's `.devcontainer/` placeholders, the merge/delete workflow, and the Claude Code lines not to merge
-└── README.md    top-level index: points to stack/ (dev-container setups) and cicd/ (pipelines); neither group is wired into anything
+    ├── docker-desktop/   the stacks as they ran, repo on C:\ with Docker Desktop; real files kept unchanged
+    │   ├── cpp/
+    │   │   ├── devcontainer.json       fragments to copy: node feature (the Codex npm install needs it on this base image), cpptools-extension-pack; no forwardPorts since the GUI runs on the host
+    │   │   ├── docker-compose.yml      single app service, no database; a commented stub marks where a second Node sync-server service would go
+    │   │   ├── Dockerfile              JUCE example base image plus ninja, clang-tools, and JUCE 8.0.12 built and installed at image build time
+    │   │   ├── project-firewall.sh     stack domain block: npm registry, OSV, VS Code marketplace; no C++-specific domains, since JUCE is fetched before the firewall exists
+    │   │   └── README.md               how to merge this C++/JUCE example's dev-container pieces into the seed placeholders, and which values stay project-specific
+    │   ├── dotnet/
+    │   │   ├── .env.example            root-level secrets template (registry API keys) from the source app; keep the pattern, replace the keys
+    │   │   ├── devcontainer.json       fragments to copy: forwardPorts for Kestrel HTTPS/HTTP, csdevkit and rest-client extensions; commented postCreateCommand still shows an older app's restore path
+    │   │   ├── docker-compose.yml      single app service; optional env_file pulls the root .env into the container
+    │   │   ├── Dockerfile              dotnet base image plus firewall tools and dotnet global tools on PATH; no db client, this stack has no database
+    │   │   ├── project-firewall.sh     stack domain block: NuGet, dotnetcli, VS Code marketplace, plus two app-specific registry APIs as an example of whitelisting your own external calls
+    │   │   └── README.md               how to merge this .NET-only example's dev-container pieces into the seed placeholders, and which values stay project-specific
+    │   ├── dotnet-postgres/
+    │   │   ├── reference/
+    │   │   │   ├── ASP.NET Core backend.md  notes on enum validation with JsonStringEnumConverter, why AllowedHosts matters, where security headers live, and an xUnit concept map
+    │   │   │   └── ASP.NET Identity.md      explainer on how ASP.NET Core Identity and JWT bearer fit together, what to build versus get free, why to skip MapIdentityApi, packages needed and reading links
+    │   │   ├── .env.example            POSTGRES_* vars; copy to .devcontainer/.env and fill
+    │   │   ├── devcontainer.json       fragments to copy: forwardPorts for backend/frontend/postgres, aspnet-https mount, Kestrel remoteEnv, postCreateCommand restore/install, csdevkit extension; frontend-node-modules mount left commented out as an opt-in Windows perf fix
+    │   │   ├── docker-compose.yml      db (Postgres) service plus postgres-data and aspnet-https volumes alongside app
+    │   │   ├── Dockerfile              dotnet base image plus postgresql-client, with dotnet-ef installed as the vscode user
+    │   │   ├── project-firewall.sh     stack domain block: NuGet, VS Code marketplace, dotnetcli, shadcn
+    │   │   └── README.md               how to merge this .NET + PostgreSQL example's dev-container pieces into the seed placeholders, which values stay project-specific, and the optional frontend-node-modules mount
+    │   ├── node-supabase/
+    │   │   ├── devcontainer.json       whole seed-shaped file: docker-in-docker feature, labelled ports with requireLocalPort, one node_modules volume per package, Supabase CLI and node-modules postCreateCommand steps
+    │   │   ├── docker-compose.yml      single app service that mounts only this project, not all of /workspaces
+    │   │   ├── project-firewall.sh     Docker-in-Docker variant of the seed firewall: leaves Docker's chains alone, filters forwarded traffic through DOCKER-USER, adds GitHub packages ranges, ghcr.io and Supabase domains
+    │   │   ├── README.md               how to merge this Docker-in-Docker example into the seed placeholders, and which placeholders to replace
+    │   │   └── setup-node-modules.sh   run from postCreateCommand: chowns the root-owned node_modules volumes, then npm ci where a volume is empty
+    │   ├── node-vite/
+    │   │   ├── devcontainer.json       fragments to copy: node feature, forwardPorts for the Vite dev server, npm install postCreateCommand, eslint/prettier/tailwindcss/vitest extensions
+    │   │   ├── docker-compose.yml      single app service, no database; optional env_file for local secrets
+    │   │   ├── Dockerfile              base:ubuntu-22.04 plus firewall tools only; Node comes from the devcontainer feature, not the image
+    │   │   ├── project-firewall.sh     stack domain block: npm registry, VS Code marketplace, shadcn/ui
+    │   │   └── README.md               how to merge this Node + Vite example's dev-container pieces into the seed placeholders, and which values stay project-specific
+    │   ├── python-postgres/
+    │   │   ├── .env.example            POSTGRES_* vars only; DATABASE_URL is built from them at shell start, no separate connection-string key
+    │   │   ├── devcontainer.json       fragments to copy: forwardPorts for uvicorn/Vite/postgres, frontend-node-modules mount, postCreateCommand with a pyproject.toml existence guard, shell-env building an asyncpg DATABASE_URL
+    │   │   ├── docker-compose.yml      db (Postgres) service plus postgres-data volume; Compose project name pinned to a `<project>` placeholder
+    │   │   ├── Dockerfile              Python base image plus postgresql-client and firewall tools; uv installed by copying the pinned binary out of Astral's own image
+    │   │   ├── project-firewall.sh     stack domain block: PyPI, npm registry, shadcn, VS Code marketplace, plus api.osv.dev for the owasp-* skills
+    │   │   └── README.md               how to merge this FastAPI + PostgreSQL example's dev-container pieces into the seed placeholders, which values stay project-specific, and the backend dependency set for reference
+    │   ├── static-site/
+    │   │   ├── devcontainer.json       whole file for a python3 http.server site: forwarded port with label, firewall on start
+    │   │   ├── docker-compose.yml      single app service, no database
+    │   │   ├── Dockerfile              seed debian base image plus firewall tools and python3
+    │   │   ├── project-firewall.sh     the seed firewall without the Docker-in-Docker parts; allows DNS, GitHub, Anthropic and npm
+    │   │   └── README.md               how to merge this static-site example into the seed placeholders, and which placeholders to replace
+    │   └── README.md    how each stack folder maps onto the seed's `.devcontainer/` placeholders, the merge/delete workflow, and the Claude Code lines not to merge
+    ├── wsl/   the same seven stacks edited for a repo on the WSL filesystem with Docker Engine in WSL; reference only, never tested; every file opens with that note
+    │   ├── <stack>/     same files as docker-desktop/<stack>/ minus the C:\ (9p) workarounds: no :cached, no node_modules volumes or setup-node-modules.sh; each README lists what changed
+    │   └── README.md    table of what changed from docker-desktop/ and in which stacks
+    └── README.md    picks a host folder (docker-desktop/ or wsl/) then a stack; points to docs/reference/host-setup-history.md; notes browser-extension/ is not a dev-container stack
+└── README.md    top-level index: points to stack/ (dev-container setups, split by host) and cicd/ (pipelines); neither group is wired into anything
 ```
 
 ## .github/
