@@ -141,3 +141,4 @@ When in the new repo's setup Claude stops working on it and Codex takes over, an
 | `codex-repo-setup/research/attribution.md` | 2026-12-13 | 3 |
 | `codex-repo-setup/research/sandbox.md` | 2026-12-19 | 3 |
 | `codex-repo-setup/research/rules-and-patch-paths.md` | 2026-12-19 | 3 |
+| `codex-repo-setup/research/ide-and-learn.md` | 2026-12-19 | 3 |

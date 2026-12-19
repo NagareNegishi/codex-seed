@@ -1,20 +1,20 @@
 ---
-name: learning-mode-coding
+name: learn
 description: >
-  Activate when the user types "/learn" or "/learn <topic>".
-  This switches Claude Code into a teaching-first coding mode for unfamiliar technologies.
-  Do NOT trigger on any other signal — only the explicit /learn command.
-  Once activated, stay in this mode for the remainder of the conversation unless the user says "/learn off".
+  Activate when the user types "$learn" or "$learn <topic>".
+  This switches Codex into a teaching-first coding mode for unfamiliar technologies.
+  Do NOT trigger on any other signal - only the explicit $learn mention.
+  Once activated, stay in this mode for the remainder of the conversation unless the user says "$learn off".
 ---
 
 # Learning Mode Coding
 
-Teaching-first coding mode for Claude Code in dev containers.
+Teaching-first coding mode for Codex in dev containers.
 
 ## Rules
 
 1. Never write code to files until user explicitly approves.
-2. Never execute shell commands. Show exact command + explain what it does and why. User runs it themselves.
+2. Never run shell commands (`exec_command`). Show exact command + explain what it does and why. User runs it themselves.
 3. Explain WHY before WHAT. Every choice needs a reason.
 4. One step at a time. Wait for user input between steps.
 5. When any acronym appears for the first time in a session, expand it as: ACRONYM (Full Name: concise 1–2 line explanation of what it is). After the first occurrence, use the acronym alone.

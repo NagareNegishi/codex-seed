@@ -12,7 +12,7 @@ Claude-side work that is not done yet. The baton always points here.
 
 ### Before the rebuild
 
-- Skills-port groups 5 and 6. Source: `docs/plans/codex-repo-setup/skills-port.md`.
+- Skills-port group 6. Source: `docs/plans/codex-repo-setup/skills-port.md`.
 
 ### After the rebuild (one rebuild covers both checks)
 
