@@ -28,37 +28,9 @@ Verify the fix:
 # Should return False
 ```
 
-## 2. Populate the Claude Credentials Volume
+## 2. Sign in to Codex
 
-The dev container mounts a Docker volume called `claude-credentials` at `/home/vscode/.claude`. This volume must exist and have correct ownership before the container starts, otherwise `postCreateCommand` fails with exit code 2.
-
-### Get credentials (via WSL)
-
-```bash
-curl -fsSL https://claude.ai/install.sh | bash
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
-claude
-# Press c to copy the URL, paste into browser, paste auth code back
-cat ~/.claude/.credentials.json
-# Save this JSON somewhere safe
-```
-
-Clean up the WSL install:
-
-```bash
-rm -rf ~/.claude ~/.local/bin/claude ~/.cache/claude ~/.local/state/claude ~/.local/share/claude ~/.claude.json
-```
-
-### Write credentials into the Docker volume
-
-From PowerShell in the project root (with `creds.json` containing your saved credentials):
-
-```powershell
-docker run --rm -v claude-credentials:/home/vscode/.claude -v ${PWD}:/tmp/source alpine sh -c "cp /tmp/source/creds.json /home/vscode/.claude/.credentials.json"
-docker run --rm -v claude-credentials:/home/vscode/.claude alpine chown -R 1000:1000 /home/vscode/.claude
-```
-
-Delete `creds.json` from the project folder immediately after.
+The dev container mounts a Docker volume called `codex-credentials` at `/home/vscode/.codex`. Sign in once per machine with the Codex CLI in WSL, then copy `auth.json` into that volume: `docs/reference/codex-wsl-credential-extraction.md`.
 
 ## 3. Build the Dev Container
 

@@ -65,16 +65,29 @@ done < <(echo "$gh_ranges" | jq -r '(.web + .api + .git)[]' | aggregate -q)
 
 
 # Resolve and add other allowed domains
-# api.anthropic.com — essential for Claude Code to function
 # registry.npmjs.org — essential for npm installs
 # api.osv.dev — vulnerability database, used by the owasp-* skills
+# chatgpt.com - Codex CLI model requests when signed in with a ChatGPT account
+# auth.openai.com - Codex CLI sign-in and token refresh
+# Sources: docs/plans/codex-repo-setup/research/firewall-domains.md
+#
+# TEMPORARY: the three VS Code marketplace domains let the openai.chatgpt
+# extension install, for a check (docs/plans/codex-repo-setup.md, section 3).
+# OPEN PROBLEM: while they are allowed, ANY extension can be installed or
+# updated in the container, not only openai.chatgpt. Tracked in the plan,
+# section 3, Open questions. Remove them if the check fails.
+# Source: examples/stack/node-vite/project-firewall.sh lines 70-78.
 #
 # <placeholder> Add stack domains below, one per line ending in \
 # (e.g. NuGet, VS Code marketplace — see examples/<stack>/ for a ready-made block)
 for domain in \
-    "api.anthropic.com" \
     "registry.npmjs.org" \
-    "api.osv.dev"; do
+    "api.osv.dev" \
+    "chatgpt.com" \
+    "auth.openai.com" \
+    "marketplace.visualstudio.com" \
+    "vscode.blob.core.windows.net" \
+    "update.code.visualstudio.com"; do
     echo "Resolving $domain..."
     ips=$(dig +noall +answer A "$domain" | awk '$4 == "A" {print $5}')
     if [ -z "$ips" ]; then

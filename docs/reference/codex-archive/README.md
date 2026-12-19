@@ -10,6 +10,6 @@ Why Codex lives in its own repo: `../codex.md`.
 |---|---|---|
 | `.codex/config.toml` | `.codex/config.toml` | Read-only permission profile draft (deny globs, no command network) |
 | `.codex/rules/default.rules` | `.codex/rules/default.rules` | Command rules: git read-only, no `gh` |
-| `AGENTS.md` | `AGENTS.md` | CLAUDE.md adapted for Codex |
+| `AGENTS.md` | `AGENTS.md` | CLAUDE.md adapted for Codex. Moved to the repo root on 2026-12-12 |
 | `.devcontainer/project-firewall.sh` | `.devcontainer/project-firewall.sh` | Firewall allowlist with the domains Codex needs: `api.openai.com`, `auth.openai.com`, `chatgpt.com` |
 | `.devcontainer/devcontainer.json` | `.devcontainer/devcontainer.json` | Installs the Codex CLI after the container is created (`codex-install`) |

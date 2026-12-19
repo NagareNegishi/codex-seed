@@ -1,6 +1,9 @@
 # Local environment — never commit real values; the pattern lives in .env.example
 .devcontainer/.env
 
+# Codex credential
+auth.json
+
 # Claude session notes — local observation list; promoted to CLAUDE.md or a
 # skill only after user review, never committed
 docs/notes.md
@@ -36,11 +39,6 @@ build-orchestration/route-block-count
 # The seed tracks it only to ship starter entries. In a new project, uncomment
 # the line below and untrack the folder (README, Instantiation checklist).
 # /memory/
-
-# Codex CLI config — this branch is Claude-only; never track Codex setup here
-AGENTS.md
-.codex/
-.agents/
 
 # Dependencies and build output
 node_modules/

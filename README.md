@@ -1,12 +1,12 @@
 # Project Seed
 
-Template repository: a stack-agnostic dev container with a Claude Code sandbox
+Template repository: a stack-agnostic dev container with a Codex CLI sandbox
 behind an outbound firewall, plus portable skills, path-scoped rules, and
 reference docs. New projects start from this repo (GitHub → "Use this template").
 
 ## Layout
 
-- `.devcontainer/` — generic container: app service, firewall, Claude Code. Placeholders marked `<placeholder>`.
+- `.devcontainer/` - generic container: app service, firewall, Codex CLI. Placeholders marked `<placeholder>`.
 - `.claude/` — permissions (`settings.json`), path-scoped rules example, portable skills.
 - `CONTEXT.md` + `context/` — skeleton for a per-project fast-orientation index (parts,
   seams, invariants, direction), citation-per-line, pulled on demand rather than
@@ -18,14 +18,14 @@ reference docs. New projects start from this repo (GitHub → "Use this template
   `reference/project-specific/` holds the seed author's own worked examples
   (real domain, real AWS decisions) — read for ideas, don't carry into a new
   project; delete it during instantiation if you don't want it.
-- `examples/stack/<stack>/` — real files from working projects; the stack-specific pieces the seed leaves out.
+- `examples/stack/` — real files from working projects; the stack-specific pieces the seed leaves out. Split by host: `docker-desktop/<stack>/` as the setups ran, `wsl/<stack>/` edited for the WSL side (reference only, untested).
 - `examples/cicd/` — real GitHub Actions pipelines (test gates, deploy, dependency updates) from working projects.
 - `reusables/` — portable React/TypeScript pieces carried between projects: `component/` (app components), `shadcn/` (shadcn/ui primitives), `util/` (helpers and hooks). Copy what a new project needs; not wired into any build.
 
 ## Instantiation checklist
 
 1. Create a repo from this template and open it locally.
-2. Pick a stack from `examples/stack/` and merge its files over the `<placeholder>` markers (its README says what goes where): Dockerfile base image + packages, compose services/volumes, devcontainer ports/mounts/env/postCreate, firewall stack domains. Then delete the `examples/` entries you didn't use. The seed mounts all of `/workspaces` so its author can read sibling repos; in a new project, change the compose mount to `..:/workspaces/<project>:cached` (see `examples/stack/node-supabase/docker-compose.yml`) to keep other repos out of the container.
+2. Pick a stack from `examples/stack/docker-desktop/` (repo on `C:\`, Docker Desktop) or `examples/stack/wsl/` (repo on the WSL filesystem, Docker Engine in WSL; reference only, untested) and merge its files over the `<placeholder>` markers (its README says what goes where): Dockerfile base image + packages, compose services/volumes, devcontainer ports/mounts/env/postCreate, firewall stack domains. Then delete the `examples/` entries you didn't use. The seed mounts all of `/workspaces` so its author can read sibling repos; in a new project, change the compose mount to `..:/workspaces/<project>:cached` (see `examples/stack/docker-desktop/node-supabase/docker-compose.yml`) to keep other repos out of the container. Background on the two hosts: `docs/reference/host-setup-history.md`.
 3. Create `.devcontainer/.env` from `.env.example` and fill the values.
 4. Ignore the session memory store: the seed commits `memory/` only to ship
    starter entries. Uncomment `/memory/` in `.gitignore`, then run
@@ -35,6 +35,7 @@ reference docs. New projects start from this repo (GitHub → "Use this template
    Review `LICENSE` — the seed ships MIT under the seed author's name; replace or
    delete it if this project is closed-source or licensed differently.
 5. Open in the dev container ("Reopen in Container"). The firewall runs on every start; only allowlisted domains are reachable.
+   If no project has signed in to Codex yet, do the first sign-in (see "Codex" below).
 6. Set up GitHub for the repo (one-time) — see "GitHub issue & PR skills" below:
    authenticate `gh`, run `/label-setup`, and protect the default branch with
    `scripts/protect-main.sh`. The publish and label skills stop until `gh` is
@@ -43,16 +44,33 @@ reference docs. New projects start from this repo (GitHub → "Use this template
    has settled, fill in `CONTEXT.md` + `context/` (or delete both if the project
    stays small enough that CLAUDE.md covers orientation on its own).
 
-## Claude credentials volume
+## Codex
 
-`docker-compose.yml` mounts a volume with the fixed name `claude-credentials`:
-every project built from this seed shares one Claude login/config. Log in once
-in any of them; delete the volume to reset.
+The container installs the Codex CLI with npm when it is created. Rebuild the
+container to update it.
+
+A volume with the fixed name `codex-credentials` is mounted at
+`/home/vscode/.codex`, which `CODEX_HOME` points to. Every project built from
+this seed shares one Codex login and config. The volume also holds Codex
+session transcripts and prompt history, so those are shared across projects
+too. Delete the volume to reset.
+
+`.devcontainer/codex-config.sh` runs when the container is created. On a new
+volume it writes `config.toml` with the update check, analytics, plugin sync,
+ChatGPT apps and feedback upload turned off. Each project then adds an entry
+that marks its repo root as trusted, so Codex does not ask on first start.
+
+First sign-in, once per volume: sign in with the Codex CLI in WSL, then copy
+`auth.json` into the volume. Steps:
+`docs/reference/codex-wsl-credential-extraction.md`.
+
+Sources: `docs/plans/codex-repo-setup.md`, section 3.
 
 ## Firewall
 
 `.devcontainer/project-firewall.sh` allows GitHub (dynamic IP ranges),
-`api.anthropic.com`, `registry.npmjs.org`, and `api.osv.dev` (owasp-* skills).
+`registry.npmjs.org`, `api.osv.dev` (owasp-* skills),
+and `chatgpt.com` and `auth.openai.com` (Codex CLI).
 Add stack domains at the marked insertion point — examples ship ready-made blocks.
 
 ## GitHub issue & PR skills

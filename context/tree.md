@@ -56,14 +56,15 @@ files changed.
 |---|---|---|
 | `build-orchestration/` | done | all 3 files |
 | `.claude/` | done | all files mapped; the 48 OWASP cheat sheets PARTLY READ (first heading only), see above |
+| `.codex/` | done | all 6 files |
 | `context/` | done | the 5 skeleton docs marked unfilled; `tree.md` is this file |
 | `.devcontainer/` | done | all 6 files |
 | `docs/` | done | all files mapped; most entries read in part, not line by line - re-verify before relying on specifics |
-| `examples/` | done | all files across `stack/` (6 stacks) and `cicd/` (3 pipelines + dependabot baseline), leaning on each folder's own README |
+| `examples/` | done | all files across `stack/` (7 container stacks in `docker-desktop/`, the same stacks once in `wsl/`, plus `browser-extension/`) and `cicd/` (3 pipelines + dependabot baseline), leaning on each folder's own README |
 | `.github/` | done | the 1 tracked file |
 | `reusables/` | done | all files; spot-checked against description, not every file individually re-read this pass |
 | `scripts/` | done | both files |
-| root files (`CLAUDE.md`, `CONTEXT.md`, `README.md`, `LICENSE`, `.editorconfig`, `.gitignore`, `REUSABLES.md`) | done | all 7 |
+| root files (`AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`, `README.md`, `LICENSE`, `.editorconfig`, `.gitignore`, `REUSABLES.md`) | done | all 8 |
 
 ## build-orchestration/
 
@@ -253,6 +254,29 @@ build-orchestration/
 └── settings.local.json  local permission allowlist granting bare WebSearch, no domain restrictions
 ```
 
+## .codex/
+
+```
+.codex/
+├── hooks/
+│   ├── coauthor-guard.sh       PreToolUse guard that denies AI attribution, identity overrides and file-fed commit messages; fails closed
+│   ├── coauthor-guard.test.sh  guards that the hook, run through its hooks.json wiring, denies attribution and allows normal calls
+│   ├── env-file-guard.sh       PreToolUse guard that denies shell commands naming a secrets file and patches targeting one; fails closed
+│   ├── env-file-guard.test.sh  guards that the hook, run through its hooks.json wiring, denies secret files and allows templates and prose mentions
+│   ├── gh-guard.sh             PreToolUse Bash guard: GitHub CLI allowlist of ten pairs plus a bare issue list; fails closed
+│   ├── gh-guard.test.sh        guards that the hook, run through its hooks.json wiring, denies unlisted gh calls per chained command
+│   ├── git-guard.sh            PreToolUse Bash guard that denies branch, history, remote and bulk-add git commands (only git fetch origin main may fetch) and any git commit the commit prompt rule cannot see; fails closed
+│   ├── git-guard.test.sh       guards that the hook, run through its hooks.json wiring, denies each listed git form and hidden commit shape per chained command
+│   ├── patch-root-jail.sh      PreToolUse apply_patch guard that denies any patch path resolving outside the repo root; fails closed
+│   ├── patch-root-jail.test.sh guards that the hook, run through its hooks.json wiring, denies outside paths, moves and unreadable patches
+│   ├── shell-write-guard.sh       PreToolUse Bash guard that denies shell file writes (in-place edits, tee, redirects, git restore/checkout on a file) so edits go through apply_patch; fails closed
+│   └── shell-write-guard.test.sh  guards that the hook, run through its hooks.json wiring, denies shell writes and allows reads and harmless redirects
+├── rules/
+│   └── default.rules           command rules: every git commit prompts the user
+├── config.toml                 project settings: pins the sandbox profile, approval policy and reviewer
+└── hooks.json                  wires coauthor-guard.sh and env-file-guard.sh (Bash, apply_patch), shell-write-guard.sh, git-guard.sh and gh-guard.sh (Bash) and patch-root-jail.sh (apply_patch) to PreToolUse, blocking on hook failure
+```
+
 ## context/
 
 ```
@@ -270,11 +294,13 @@ context/
 ```
 .devcontainer/
 ├── .env.example          empty placeholder env template; fill once a stack's own .env.example is merged in
-├── devcontainer-lock.json  pins the three dev container features (Node, Claude Code, GitHub CLI) to digests
-├── devcontainer.json       generic dev container: app service, Node/Claude Code/GitHub CLI features, `<placeholder>` forwardPorts/mounts/extensions/env for a stack to fill in
-├── docker-compose.yml      generic compose: single app service with firewall capabilities and the shared claude-credentials volume; stack services/volumes are placeholders
-├── Dockerfile              generic debian base image plus firewall tools only; swap the base image and add stack packages per examples/<stack>/
-└── project-firewall.sh     default-deny outbound firewall run on every container start: DNS, SSH, localhost, GitHub ranges, a short baseline allowlist (Anthropic, npm, OSV); blocks IPv6; self-checks that example.com is unreachable and the GitHub API is reachable
+├── codex-config.sh         run from postCreateCommand: writes Codex global settings to $CODEX_HOME/config.toml once per volume and appends the repo's trust entry
+├── devcontainer-lock.json  pins the two dev container features (Node, GitHub CLI) to digests
+├── devcontainer.json       generic dev container: app service, Node/GitHub CLI features, Codex CLI npm install and config, codex-credentials mount, CODEX_HOME, `<placeholder>` forwardPorts/mounts/extensions/env for a stack to fill in
+├── docker-compose.yml      generic compose: single app service with firewall capabilities, the Codex seccomp profile and the shared codex-credentials volume; stack services/volumes are placeholders
+├── Dockerfile              generic debian base image plus firewall tools and the vscode-owned Codex home only; swap the base image and add stack packages per examples/<stack>/
+├── project-firewall.sh     default-deny outbound firewall run on every container start: DNS, SSH, localhost, GitHub ranges, a short baseline allowlist (npm, OSV, Codex: chatgpt.com, auth.openai.com); blocks IPv6; self-checks that example.com is unreachable and the GitHub API is reachable
+└── seccomp-codex.json      Docker's default seccomp profile (Moby docker-v29.10.1) plus 13 entries that let Codex's bwrap sandbox start
 ```
 
 ## docs/
@@ -318,10 +344,11 @@ docs/
 │   │   ├── ses-rejection-notes.md  worked example: timeline of an AWS SES production-access rejection and the move to a different email provider
 │   │   └── stack-decisions.md     worked example: production stack decisions against AWS pricing checked on a fixed date; verify before reusing, pricing models shift
 │   ├── Claude Code — WSL credential extraction.md  workaround for authenticating Claude Code inside a Dev Container with no browser: auth in WSL, extract the credentials file, inject it into the Docker volume
+│   ├── codex-wsl-credential-extraction.md          Codex CLI sign-in for the container: log in in WSL, copy auth.json into the codex-credentials volume, remove the CLI from WSL
 │   ├── Cookie storage for JWTs.md                  explainer on httpOnly refresh cookies versus localStorage, the end-to-end auth flow, and silent refresh with a concurrency lock
 │   ├── deployment-setup.md                         reference for deploying a project: AWS infrastructure, secrets configuration, EC2 setup; see production-checklist.md for pre-launch hardening
 │   ├── Dev Containers.md                           notes on Dev Containers and the Claude Code feature: spec links, key concepts, setup flow
-│   ├── new-machine-setup.md                        setup steps on a new machine: fix git line endings, prerequisites, Dev Containers extension
+│   ├── new-machine-setup.md                        setup steps on a new machine: fix git line endings, prerequisites, Dev Containers extension, Codex sign-in
 │   ├── owasp-guard-skill-SETUP.md                  setup notes for the owasp-guard, owasp-update and owasp-scan skills: required folder layout and installation steps
 │   ├── production-checklist.md                     generic step order for taking an app to production (auth, infra, config, logging); the worked AWS/.NET example is in project-specific/stack-decisions.md
 │   ├── refresh tokens.md                           explainer on access versus refresh tokens, rotation and the jti claim
@@ -381,44 +408,61 @@ examples/
     │   ├── package.json     tsc --noEmit for typechecking, esbuild for the build, vitest for tests; build/build:store/build:prod-local/build:firefox/watch scripts
     │   ├── README.md        states up front this is not a dev-container stack, lists the placeholder tokens and where each appears
     │   └── tsconfig.json    @types/chrome, noEmit true since esbuild transpiles, erasableSyntaxOnly for the TS 7 compiler
-    ├── cpp/
-    │   ├── devcontainer.json       fragments to copy: node feature (Claude Code needs it on this base image), cpptools-extension-pack; no forwardPorts since the GUI runs on the host
-    │   ├── docker-compose.yml      single app service, no database; a commented stub marks where a second Node sync-server service would go
-    │   ├── Dockerfile              JUCE example base image plus ninja, clang-tools, and JUCE 8.0.12 built and installed at image build time
-    │   ├── project-firewall.sh     stack domain block: npm registry, OSV, VS Code marketplace; no C++-specific domains, since JUCE is fetched before the firewall exists
-    │   └── README.md               how to merge this C++/JUCE example's dev-container pieces into the seed placeholders, and which values stay project-specific
-    ├── dotnet/
-    │   ├── .env.example            root-level secrets template (registry API keys) from the source app; keep the pattern, replace the keys
-    │   ├── devcontainer.json       fragments to copy: forwardPorts for Kestrel HTTPS/HTTP, csdevkit and rest-client extensions; commented postCreateCommand still shows an older app's restore path
-    │   ├── docker-compose.yml      single app service; optional env_file pulls the root .env into the container
-    │   ├── Dockerfile              dotnet base image plus firewall tools and dotnet global tools on PATH; no db client, this stack has no database
-    │   ├── project-firewall.sh     stack domain block: NuGet, dotnetcli, VS Code marketplace, plus two app-specific registry APIs as an example of whitelisting your own external calls
-    │   └── README.md               how to merge this .NET-only example's dev-container pieces into the seed placeholders, and which values stay project-specific
-    ├── dotnet-postgres/
-    │   ├── reference/
-    │   │   ├── ASP.NET Core backend.md  notes on enum validation with JsonStringEnumConverter, why AllowedHosts matters, where security headers live, and an xUnit concept map
-    │   │   └── ASP.NET Identity.md      explainer on how ASP.NET Core Identity and JWT bearer fit together, what to build versus get free, why to skip MapIdentityApi, packages needed and reading links
-    │   ├── .env.example            POSTGRES_* vars; copy to .devcontainer/.env and fill
-    │   ├── devcontainer.json       fragments to copy: forwardPorts for backend/frontend/postgres, aspnet-https mount, Kestrel remoteEnv, postCreateCommand restore/install, csdevkit extension; frontend-node-modules mount left commented out as an opt-in Windows perf fix
-    │   ├── docker-compose.yml      db (Postgres) service plus postgres-data and aspnet-https volumes alongside app
-    │   ├── Dockerfile              dotnet base image plus postgresql-client, with dotnet-ef installed as the vscode user
-    │   ├── project-firewall.sh     stack domain block: NuGet, VS Code marketplace, dotnetcli, shadcn
-    │   └── README.md               how to merge this .NET + PostgreSQL example's dev-container pieces into the seed placeholders, which values stay project-specific, and the optional frontend-node-modules mount
-    ├── node-vite/
-    │   ├── devcontainer.json       fragments to copy: node feature, forwardPorts for the Vite dev server, npm install postCreateCommand, eslint/prettier/tailwindcss/vitest extensions
-    │   ├── docker-compose.yml      single app service, no database; optional env_file for local secrets
-    │   ├── Dockerfile              base:ubuntu-22.04 plus firewall tools only; Node comes from the devcontainer feature, not the image
-    │   ├── project-firewall.sh     stack domain block: npm registry, VS Code marketplace, shadcn/ui
-    │   └── README.md               how to merge this Node + Vite example's dev-container pieces into the seed placeholders, and which values stay project-specific
-    ├── python-postgres/
-    │   ├── .env.example            POSTGRES_* vars only; DATABASE_URL is built from them at shell start, no separate connection-string key
-    │   ├── devcontainer.json       fragments to copy: forwardPorts for uvicorn/Vite/postgres, frontend-node-modules mount, postCreateCommand with a pyproject.toml existence guard, shell-env building an asyncpg DATABASE_URL
-    │   ├── docker-compose.yml      db (Postgres) service plus postgres-data volume; Compose project name pinned to a `<project>` placeholder
-    │   ├── Dockerfile              Python base image plus postgresql-client and firewall tools; uv installed by copying the pinned binary out of Astral's own image
-    │   ├── project-firewall.sh     stack domain block: PyPI, npm registry, shadcn, VS Code marketplace, plus api.osv.dev for the owasp-* skills
-    │   └── README.md               how to merge this FastAPI + PostgreSQL example's dev-container pieces into the seed placeholders, which values stay project-specific, and the backend dependency set for reference
-    └── README.md    how each stack folder maps onto the seed's `.devcontainer/` placeholders, and the merge/delete workflow
-└── README.md    top-level index: points to stack/ (dev-container setups) and cicd/ (pipelines); neither group is wired into anything
+    ├── docker-desktop/   the stacks as they ran, repo on C:\ with Docker Desktop; real files kept unchanged
+    │   ├── cpp/
+    │   │   ├── devcontainer.json       fragments to copy: node feature (the Codex npm install needs it on this base image), cpptools-extension-pack; no forwardPorts since the GUI runs on the host
+    │   │   ├── docker-compose.yml      single app service, no database; a commented stub marks where a second Node sync-server service would go
+    │   │   ├── Dockerfile              JUCE example base image plus ninja, clang-tools, and JUCE 8.0.12 built and installed at image build time
+    │   │   ├── project-firewall.sh     stack domain block: npm registry, OSV, VS Code marketplace; no C++-specific domains, since JUCE is fetched before the firewall exists
+    │   │   └── README.md               how to merge this C++/JUCE example's dev-container pieces into the seed placeholders, and which values stay project-specific
+    │   ├── dotnet/
+    │   │   ├── .env.example            root-level secrets template (registry API keys) from the source app; keep the pattern, replace the keys
+    │   │   ├── devcontainer.json       fragments to copy: forwardPorts for Kestrel HTTPS/HTTP, csdevkit and rest-client extensions; commented postCreateCommand still shows an older app's restore path
+    │   │   ├── docker-compose.yml      single app service; optional env_file pulls the root .env into the container
+    │   │   ├── Dockerfile              dotnet base image plus firewall tools and dotnet global tools on PATH; no db client, this stack has no database
+    │   │   ├── project-firewall.sh     stack domain block: NuGet, dotnetcli, VS Code marketplace, plus two app-specific registry APIs as an example of whitelisting your own external calls
+    │   │   └── README.md               how to merge this .NET-only example's dev-container pieces into the seed placeholders, and which values stay project-specific
+    │   ├── dotnet-postgres/
+    │   │   ├── reference/
+    │   │   │   ├── ASP.NET Core backend.md  notes on enum validation with JsonStringEnumConverter, why AllowedHosts matters, where security headers live, and an xUnit concept map
+    │   │   │   └── ASP.NET Identity.md      explainer on how ASP.NET Core Identity and JWT bearer fit together, what to build versus get free, why to skip MapIdentityApi, packages needed and reading links
+    │   │   ├── .env.example            POSTGRES_* vars; copy to .devcontainer/.env and fill
+    │   │   ├── devcontainer.json       fragments to copy: forwardPorts for backend/frontend/postgres, aspnet-https mount, Kestrel remoteEnv, postCreateCommand restore/install, csdevkit extension; frontend-node-modules mount left commented out as an opt-in Windows perf fix
+    │   │   ├── docker-compose.yml      db (Postgres) service plus postgres-data and aspnet-https volumes alongside app
+    │   │   ├── Dockerfile              dotnet base image plus postgresql-client, with dotnet-ef installed as the vscode user
+    │   │   ├── project-firewall.sh     stack domain block: NuGet, VS Code marketplace, dotnetcli, shadcn
+    │   │   └── README.md               how to merge this .NET + PostgreSQL example's dev-container pieces into the seed placeholders, which values stay project-specific, and the optional frontend-node-modules mount
+    │   ├── node-supabase/
+    │   │   ├── devcontainer.json       whole seed-shaped file: docker-in-docker feature, labelled ports with requireLocalPort, one node_modules volume per package, Supabase CLI and node-modules postCreateCommand steps
+    │   │   ├── docker-compose.yml      single app service that mounts only this project, not all of /workspaces
+    │   │   ├── project-firewall.sh     Docker-in-Docker variant of the seed firewall: leaves Docker's chains alone, filters forwarded traffic through DOCKER-USER, adds GitHub packages ranges, ghcr.io and Supabase domains
+    │   │   ├── README.md               how to merge this Docker-in-Docker example into the seed placeholders, and which placeholders to replace
+    │   │   └── setup-node-modules.sh   run from postCreateCommand: chowns the root-owned node_modules volumes, then npm ci where a volume is empty
+    │   ├── node-vite/
+    │   │   ├── devcontainer.json       fragments to copy: node feature, forwardPorts for the Vite dev server, npm install postCreateCommand, eslint/prettier/tailwindcss/vitest extensions
+    │   │   ├── docker-compose.yml      single app service, no database; optional env_file for local secrets
+    │   │   ├── Dockerfile              base:ubuntu-22.04 plus firewall tools only; Node comes from the devcontainer feature, not the image
+    │   │   ├── project-firewall.sh     stack domain block: npm registry, VS Code marketplace, shadcn/ui
+    │   │   └── README.md               how to merge this Node + Vite example's dev-container pieces into the seed placeholders, and which values stay project-specific
+    │   ├── python-postgres/
+    │   │   ├── .env.example            POSTGRES_* vars only; DATABASE_URL is built from them at shell start, no separate connection-string key
+    │   │   ├── devcontainer.json       fragments to copy: forwardPorts for uvicorn/Vite/postgres, frontend-node-modules mount, postCreateCommand with a pyproject.toml existence guard, shell-env building an asyncpg DATABASE_URL
+    │   │   ├── docker-compose.yml      db (Postgres) service plus postgres-data volume; Compose project name pinned to a `<project>` placeholder
+    │   │   ├── Dockerfile              Python base image plus postgresql-client and firewall tools; uv installed by copying the pinned binary out of Astral's own image
+    │   │   ├── project-firewall.sh     stack domain block: PyPI, npm registry, shadcn, VS Code marketplace, plus api.osv.dev for the owasp-* skills
+    │   │   └── README.md               how to merge this FastAPI + PostgreSQL example's dev-container pieces into the seed placeholders, which values stay project-specific, and the backend dependency set for reference
+    │   ├── static-site/
+    │   │   ├── devcontainer.json       whole file for a python3 http.server site: forwarded port with label, firewall on start
+    │   │   ├── docker-compose.yml      single app service, no database
+    │   │   ├── Dockerfile              seed debian base image plus firewall tools and python3
+    │   │   ├── project-firewall.sh     the seed firewall without the Docker-in-Docker parts; allows DNS, GitHub, Anthropic and npm
+    │   │   └── README.md               how to merge this static-site example into the seed placeholders, and which placeholders to replace
+    │   └── README.md    how each stack folder maps onto the seed's `.devcontainer/` placeholders, the merge/delete workflow, and the Claude Code lines not to merge
+    ├── wsl/   the same seven stacks edited for a repo on the WSL filesystem with Docker Engine in WSL; reference only, never tested; every file opens with that note
+    │   ├── <stack>/     same files as docker-desktop/<stack>/ minus the C:\ (9p) workarounds: no :cached, no node_modules volumes or setup-node-modules.sh; each README lists what changed
+    │   └── README.md    table of what changed from docker-desktop/ and in which stacks
+    └── README.md    picks a host folder (docker-desktop/ or wsl/) then a stack; points to docs/reference/host-setup-history.md; notes browser-extension/ is not a dev-container stack
+└── README.md    top-level index: points to stack/ (dev-container setups, split by host) and cicd/ (pipelines); neither group is wired into anything
 ```
 
 ## .github/
@@ -616,7 +660,8 @@ scripts/
 
 ```
 .editorconfig  charset, LF line endings, final newline and trailing-whitespace trim for all files except Markdown; no indent rules, stack-specific sections are added per project
-.gitignore     ignores local env files, session notes and the baton, issue/PR drafts, build-orchestration prompt-log data and scratch counters, and the per-subagent scope/worktree dirs
+.gitignore     ignores local env files, the Codex auth.json, session notes and the baton, issue/PR drafts, build-orchestration prompt-log data and scratch counters, and the per-subagent scope/worktree dirs
+AGENTS.md      Codex project instructions: first-task pointer to the setup plan, skill/config/attribution rules, doc voice, placeholder overview and architecture sections, non-negotiable rules, response style; Codex equivalents not yet built are marked TBD
 CLAUDE.md      skeleton project instructions: skill/config/attribution/notes rules, doc voice, placeholder overview and architecture sections, non-negotiable rules, response style
 CONTEXT.md     entry point: file list, which files to read per task type, and the rule that every claim carries a pointer
 LICENSE        MIT, copyright 2026 Nagare Negishi
