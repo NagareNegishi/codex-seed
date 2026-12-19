@@ -56,7 +56,7 @@ files changed.
 |---|---|---|
 | `build-orchestration/` | done | all 3 files |
 | `.claude/` | done | all files mapped; the 48 OWASP cheat sheets PARTLY READ (first heading only), see above |
-| `.codex/` | done | all 4 files |
+| `.codex/` | done | all 6 files |
 | `context/` | done | the 5 skeleton docs marked unfilled; `tree.md` is this file |
 | `.devcontainer/` | done | all 6 files |
 | `docs/` | done | all files mapped; most entries read in part, not line by line - re-verify before relying on specifics |
@@ -260,9 +260,11 @@ build-orchestration/
 .codex/
 ├── hooks/
 │   ├── coauthor-guard.sh       PreToolUse guard that denies AI attribution, identity overrides and file-fed commit messages; fails closed
-│   └── coauthor-guard.test.sh  guards that the hook, run through its hooks.json wiring, denies attribution and allows normal calls
+│   ├── coauthor-guard.test.sh  guards that the hook, run through its hooks.json wiring, denies attribution and allows normal calls
+│   ├── shell-write-guard.sh       PreToolUse Bash guard that denies shell file writes (in-place edits, tee, redirects, git restore/checkout on a file) so edits go through apply_patch; fails closed
+│   └── shell-write-guard.test.sh  guards that the hook, run through its hooks.json wiring, denies shell writes and allows reads and harmless redirects
 ├── config.toml                 project settings: pins the sandbox profile, approval policy and reviewer
-└── hooks.json                  wires coauthor-guard.sh to PreToolUse for Bash and apply_patch, blocking on hook failure
+└── hooks.json                  wires coauthor-guard.sh (Bash, apply_patch) and shell-write-guard.sh (Bash) to PreToolUse, blocking on hook failure
 ```
 
 ## context/

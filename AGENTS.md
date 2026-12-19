@@ -156,7 +156,8 @@ Path aliases.>
   review. This is about seeing the change in the IDE, not an approval prompt.
   Never change a file through shell commands (`sed -i`, `awk`, `perl -i`, `tee`,
   `>` / `>>` redirects, `git checkout`/`git restore` on a file, or any script
-  that writes). Codex mechanism for this not yet verified - TBD.
+  that writes). Shell writes are blocked by `.codex/hooks/shell-write-guard.sh`;
+  the VS Code diff mechanism is not yet verified - TBD.
 
 - Never put real IDs or secrets in tracked or published text (tests, docs, commits, PRs, issues). Use made-up placeholders like `G-TEST123ABC`. A real non-secret ID may live only in local files: `<local-only paths, e.g. ignored drafts, memory/>`.
 

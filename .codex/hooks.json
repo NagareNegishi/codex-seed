@@ -10,6 +10,16 @@
             "onFailure": "block"
           }
         ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/bash \"$(git rev-parse --show-toplevel)/.codex/hooks/shell-write-guard.sh\"",
+            "onFailure": "block"
+          }
+        ]
       }
     ]
   }
