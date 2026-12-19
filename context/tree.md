@@ -56,6 +56,7 @@ files changed.
 |---|---|---|
 | `build-orchestration/` | done | all 3 files |
 | `.claude/` | done | all files mapped; the 48 OWASP cheat sheets PARTLY READ (first heading only), see above |
+| `.codex/` | done | all 4 files |
 | `context/` | done | the 5 skeleton docs marked unfilled; `tree.md` is this file |
 | `.devcontainer/` | done | all 6 files |
 | `docs/` | done | all files mapped; most entries read in part, not line by line - re-verify before relying on specifics |
@@ -251,6 +252,17 @@ build-orchestration/
 │       └── SKILL.md  manual-only skill with scan, plan and write modes that adds unit tests one source file at a time, never touching production code and running only the scoped test command
 ├── settings.json        shared project settings: no commit or PR attribution, allowed read-only git and an allowlist of gh commands, git commit asks, denied secret reads and destructive git and gh forms, and the hook wiring (Bash guards including env-file-guard, repo-root-jail and memory-path-guard for file tools, route-guard on SubagentStop)
 └── settings.local.json  local permission allowlist granting bare WebSearch, no domain restrictions
+```
+
+## .codex/
+
+```
+.codex/
+├── hooks/
+│   ├── coauthor-guard.sh       PreToolUse guard that denies AI attribution, identity overrides and file-fed commit messages; fails closed
+│   └── coauthor-guard.test.sh  guards that the hook, run through its hooks.json wiring, denies attribution and allows normal calls
+├── config.toml                 project settings: pins the sandbox profile, approval policy and reviewer
+└── hooks.json                  wires coauthor-guard.sh to PreToolUse for Bash and apply_patch, blocking on hook failure
 ```
 
 ## context/

@@ -1,0 +1,5 @@
+# Pins sandbox and approval so a Codex update cannot change them. Trusted projects only.
+# Source: docs/plans/codex-repo-setup/research/sandbox.md, "Startup defaults and approval".
+default_permissions = ":workspace"
+approval_policy = "on-request"
+approvals_reviewer = "user"

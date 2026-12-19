@@ -98,6 +98,15 @@ Checked 2026-12-13 against Codex `rust-v0.177.3`, Moby `docker-v29.10.1` and Mic
 - AppArmor: no `apparmor` entry in `docker info` means the info probe found none; the launch path checks separately. Inside the container, `cat /proc/self/attr/apparmor/current` showing `docker-default (enforce)` means a profile is applied. Sources: Moby `daemon/info.go:198-206`, `pkg/sysinfo/sysinfo_linux.go:297-305`, `daemon/oci_linux.go:124-152` at `docker-v29.10.1`.
 - WSL2 kernel 6.6.87.2: `CONFIG_USER_NS=y`, `user.max_user_namespaces` starts at `max_threads/2`, no `kernel.unprivileged_userns_clone` gate. Sources: WSL `arch/x86/configs/config-wsl:213-219`, `kernel/fork.c:1067-1075`, `kernel/ucount.c:73-107`, `kernel/user_namespace.c:82-116`.
 
+## Startup defaults and approval
+
+Checked 2026-12-19 through the browser relay, against Codex `rust-v0.177.3`. Scope: trusted project, interactive session, no launch overrides, no managed requirements. Paths are relative to `codex-rs/`.
+
+- Defaults with no sandbox, approval or reviewer key: `:workspace`, `on-request`, reviewer `user`. `/status` shows `Permissions: Workspace (Ask for approval)`. Sources: `core/src/config/mod.rs:4235-4245`; `tui/src/session_state.rs:44-52`; `tui/src/status/card.rs:655-659`; user's `/status` run in this container, 2026-12-19, Codex CLI 0.177.3.
+- Shell command blocked by the sandbox: not retried outside it. The denial goes back to the model; a request to run outside the sandbox prompts. Sources: `core/src/tools/sandboxing.rs:366-374`; `core/src/tools/orchestrator.rs:410-433`; `core/src/exec_policy.rs:917-934`.
+- File edit (`apply_patch`) blocked by the sandbox: retried outside it. The retry prompts unless the user already approved the edit (its prompt, or "Yes, and don't ask again for these files"). Sources: `core/src/tools/runtimes/apply_patch.rs:139-146`; `core/src/tools/orchestrator.rs:457-465`, `:513`; `core/src/tools/sandboxing.rs:103-104`, `:352-357`; `tui/src/bottom_pane/approval_overlay.rs:1076-1077`.
+- Outside the sandbox with no prompt: a command whose every segment matches an `allow` exec-policy rule; an escalation a `PermissionRequest` hook allows. Sources: `core/src/exec_policy.rs:495-498`; `core/src/tools/approvals.rs:615-619`.
+
 ## Unverified
 
 - The custom profile was compiled with libseccomp by the researcher but not run under Engine 29.10.1 or in this container.
